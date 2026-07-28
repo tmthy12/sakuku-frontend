@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sakuku_desktop/models/summary_model.dart';
+import 'package:sakuku_desktop/models/transaction_analytics_model.dart';
 import '../models/transactions_header_model.dart';
 import '../api/pipe_api.dart';
 
@@ -13,13 +14,16 @@ class TransactionListProvider with ChangeNotifier {
   bool hasMore = true;
   bool isPaging = false; // KHUSUS transaksi list
   bool isSummaryLoading = false;
+  bool isLoadingAnalytics = false;
   // SummaryModel? dailySummary;
   List<SummaryModel> dailySummary = [];
+  TransactionsAnalyticsModel? analytics;
+  AnalyticsPeriod selectedPeriod = AnalyticsPeriod.today;
 
   Future<void> loadInitial({DateTime? filteredDate}) async {
     page = 1;
     hasMore = true;
-    filteredDate = filteredDate;
+    filterDate = filteredDate;
     transactions.clear();
     notifyListeners();
 
@@ -81,6 +85,60 @@ class TransactionListProvider with ChangeNotifier {
     } finally {
       isSummaryLoading = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> loadTransactionAnalytics() async {
+    isLoadingAnalytics = true;
+    notifyListeners();
+
+    try {
+      analytics = await TransactionApi.getTransactionAnalytics();
+    } catch (e) {
+      print(e);
+    } finally {
+      isLoadingAnalytics = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> changePeriod(
+    AnalyticsPeriod period,
+  ) async {
+    selectedPeriod = period;
+
+    isLoadingAnalytics = true;
+    notifyListeners();
+
+    try {
+      analytics = await TransactionApi.getTransactionAnalytics(
+        rangeType: period.apiValue,
+      );
+    } finally {
+      isLoadingAnalytics = false;
+      notifyListeners();
+    }
+  }
+}
+
+enum AnalyticsPeriod {
+  today,
+  week,
+  month,
+  custom,
+}
+
+extension AnalyticsPeriodExt on AnalyticsPeriod {
+  String get apiValue {
+    switch (this) {
+      case AnalyticsPeriod.today:
+        return "today";
+      case AnalyticsPeriod.week:
+        return "week";
+      case AnalyticsPeriod.month:
+        return "month";
+      case AnalyticsPeriod.custom:
+        return "custom";
     }
   }
 }

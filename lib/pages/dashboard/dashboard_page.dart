@@ -41,6 +41,8 @@ class _DashboardPageState extends State<DashboardPage> {
       dashboardProvider.fetchTopMover();
       dashboardProvider.productPromo();
       dashboardProvider.loadCapital();
+      dashboardProvider.getSummaryWeekly();
+      dashboardProvider.productPromoRes();
     });
   }
 

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sakuku_desktop/pages/transaksipage/widgets/summary_daily.dart';
+import 'package:sakuku_desktop/pages/transaksipage/widgets/transaction_analytics.dart';
 import 'package:sakuku_desktop/pages/transaksipage/widgets/transaction_list.dart';
 import 'package:sakuku_desktop/providers/tier_list_provider.dart';
 import 'package:sakuku_desktop/providers/transactionListProvider.dart';
-import 'widgets/card_insight.dart';
 import 'widgets/top_tier_card.dart';
 
 class TransaksiPage extends StatefulWidget {
@@ -50,6 +50,8 @@ class _TransaksiPageState extends State<TransaksiPage> {
 
     // load list awal
     await provider.loadInitial();
+
+    await provider.loadTransactionAnalytics();
 
     if (mounted) {
       setState(() {
@@ -243,7 +245,7 @@ class _TransaksiPageState extends State<TransaksiPage> {
           ),
           const SizedBox(width: 15),
           const SizedBox(
-            width: 350,
+            width: 525,
             child: TopTierCard(),
           ),
         ],
@@ -262,7 +264,7 @@ class _TransaksiPageState extends State<TransaksiPage> {
           width: 1.2,
         ),
       ),
-      child: CardDeepInsight(),
+      child: TransactionAnalyticsCard(),
     );
   }
 }

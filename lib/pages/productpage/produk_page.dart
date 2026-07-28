@@ -335,6 +335,9 @@ class _ProdukPageState extends State<ProdukPage> {
     String? tempCategory = provider.selectedCategory;
     String? movementCategory = provider.movementCategory;
     bool tempLowStock = provider.isLowStockMode;
+    bool isRestock = provider.isRestockMode;
+    bool isNewProduct = provider.isNewProductMode;
+    bool isPromo = provider.isPromoMode;
 
     showDialog(
       context: context,
@@ -375,13 +378,69 @@ class _ProdukPageState extends State<ProdukPage> {
                       ),
                       onChanged: (val) => setState(() => tempCategory = val),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 4),
                     SwitchListTile(
                       value: tempLowStock,
                       title: const Text("Low Stock Only"),
-                      onChanged: (val) => setState(() => tempLowStock = val),
+                      onChanged: (val) {
+                        setState(() {
+                          tempLowStock = val;
+
+                          if (val) {
+                            isRestock = false;
+                            isNewProduct = false;
+                            isPromo = false;
+                          }
+                        });
+                      },
                     ),
-                    const SizedBox(height: 20),
+                    // const SizedBox(height: 10),
+                    SwitchListTile(
+                      value: isRestock,
+                      title: const Text("Latest Restock"),
+                      onChanged: (val) {
+                        setState(() {
+                          isRestock = val;
+
+                          if (val) {
+                            tempLowStock = false;
+                            isNewProduct = false;
+                            isPromo = false;
+                          }
+                        });
+                      },
+                    ),
+                    // const SizedBox(height: 1),
+                    SwitchListTile(
+                      value: isNewProduct,
+                      title: const Text("New Product"),
+                      onChanged: (val) {
+                        setState(() {
+                          isNewProduct = val;
+
+                          if (val) {
+                            tempLowStock = false;
+                            isRestock = false;
+                            isPromo = false;
+                          }
+                        });
+                      },
+                    ),
+                    SwitchListTile(
+                      value: isPromo,
+                      title: const Text("Promo Product"),
+                      onChanged: (val) {
+                        setState(() {
+                          isPromo = val;
+                          if (val) {
+                            tempLowStock = false;
+                            isNewProduct = false;
+                            isRestock = false;
+                          }
+                        });
+                      },
+                    ),
+                    // const SizedBox(height: 20),
                     Row(
                       children: [
                         Expanded(
@@ -392,6 +451,9 @@ class _ProdukPageState extends State<ProdukPage> {
                                 lowStock: false,
                                 category: null,
                                 movement: null,
+                                isRestock: false,
+                                isNewProduct: false,
+                                isPromo: false,
                               );
                               Navigator.pop(context);
                             },
@@ -407,6 +469,9 @@ class _ProdukPageState extends State<ProdukPage> {
                                 lowStock: tempLowStock,
                                 category: tempCategory,
                                 movement: movementCategory,
+                                isRestock: isRestock,
+                                isNewProduct: isNewProduct,
+                                isPromo: isPromo,
                               );
                               Navigator.pop(context);
                             },
@@ -424,4 +489,11 @@ class _ProdukPageState extends State<ProdukPage> {
       },
     );
   }
+}
+
+enum ProductFilterMode {
+  none,
+  lowStock,
+  restock,
+  newProduct,
 }

@@ -22,6 +22,8 @@ class ProductProvider with ChangeNotifier {
   bool hasMore = true;
   bool isLowStockMode = false;
   bool isPromoMode = false;
+  bool isRestockMode = false;
+  bool isNewProductMode = false;
   String search = "";
   String? selectedCategory;
   String? movementCategory;
@@ -42,6 +44,8 @@ class ProductProvider with ChangeNotifier {
       movement: movementCategory,
       lowStock: isLowStockMode,
       isPromo: isPromoMode,
+      isRestock: isRestockMode,
+      isNewProduct: isNewProductMode,
     );
 
     products = resp.data;
@@ -68,6 +72,8 @@ class ProductProvider with ChangeNotifier {
       movement: movementCategory,
       lowStock: isLowStockMode,
       isPromo: isPromoMode,
+      isRestock: isRestockMode,
+      isNewProduct: isNewProductMode,
     );
 
     products.addAll(resp.data);
@@ -105,6 +111,8 @@ class ProductProvider with ChangeNotifier {
     String? movement,
     bool? lowStock,
     bool? isPromo,
+    bool? isRestock,
+    bool? isNewProduct,
   }) async {
     selectedCategory = category;
     movementCategory = movement;
@@ -115,6 +123,14 @@ class ProductProvider with ChangeNotifier {
 
     if (isPromo != null) {
       isPromoMode = isPromo;
+    }
+
+    if (isRestock != null) {
+      isRestockMode = isRestock;
+    }
+
+    if (isNewProduct != null) {
+      isNewProductMode = isNewProduct;
     }
 
     await loadInitial();
@@ -165,6 +181,13 @@ class ProductProvider with ChangeNotifier {
     if (search.isNotEmpty) {
       return "Search results";
     }
+    if (isRestockMode) {
+      return "latest Restock";
+    }
+    if (isNewProductMode) {
+      return "New Product";
+    }
+
     return "Active Products";
   }
 }

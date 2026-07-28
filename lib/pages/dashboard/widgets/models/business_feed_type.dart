@@ -9,7 +9,9 @@ enum FeedType {
   profitMomentum,
   newProduct,
   restock,
-  capitalExposure
+  capitalExposure,
+  weeklySummary,
+  promoResult,
 }
 
 enum SceneType {
@@ -25,8 +27,9 @@ enum RevealPhase {
 enum FeedActionType {
   promo,
   // productReport,
-  // deepInsight,
-  // restock,
+  topMover,
+  newProduct,
   lowStock,
+  restock,
   none,
 }

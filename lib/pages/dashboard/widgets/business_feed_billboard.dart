@@ -27,6 +27,7 @@ class _BusinessFeedBillboardState extends State<BusinessFeedBillboard> with Tick
   bool isParking = false;
   bool parkingComplete = false;
   int introTick = 0;
+  int sceneTick = 0;
 
   Timer? autoSlide;
   int slideCount = 1;
@@ -64,6 +65,16 @@ class _BusinessFeedBillboardState extends State<BusinessFeedBillboard> with Tick
 
           final revealCount = currentSceneData?.reveals?.length ?? 0;
 
+          if (revealCount == 0) {
+            sceneTick++;
+
+            if (sceneTick < 2) {
+              return;
+            }
+
+            sceneTick = 0;
+          }
+
           if (revealCount > 0) {
             if (!isParking) {
               isParking = true;
@@ -85,9 +96,11 @@ class _BusinessFeedBillboardState extends State<BusinessFeedBillboard> with Tick
           isParking = false;
           currentReveal = 0;
           currentScene++;
+          sceneTick = 0;
 
           if (currentScene >= totalScene) {
             currentScene = 0;
+            sceneTick = 0;
 
             currentPage++;
 
@@ -114,7 +127,7 @@ class _BusinessFeedBillboardState extends State<BusinessFeedBillboard> with Tick
     BusinessFeedItem feed,
   ) {
     if (feed.scenes == null || feed.scenes!.isEmpty) {
-      return 3; // intro only
+      return 4; // intro only
     }
 
     int ticks = 2; // intro
@@ -125,7 +138,7 @@ class _BusinessFeedBillboardState extends State<BusinessFeedBillboard> with Tick
       if (revealCount > 0) {
         ticks += revealCount * 3;
       } else {
-        ticks += 1;
+        ticks += 2;
       }
     }
 
@@ -184,6 +197,41 @@ class _BusinessFeedBillboardState extends State<BusinessFeedBillboard> with Tick
 
         break;
 
+      case FeedActionType.restock:
+        final provider = context.read<ProductProvider>();
+
+        provider.applyFilter(
+          isRestock: true,
+        );
+        Get.find<SidebarController>().activeIndex.value = 2;
+
+        Get.toNamed(
+          '/produk',
+          id: 1,
+        );
+
+        break;
+
+      case FeedActionType.newProduct:
+        final provider = context.read<ProductProvider>();
+
+        provider.applyFilter(
+          isNewProduct: true,
+        );
+        Get.find<SidebarController>().activeIndex.value = 2;
+
+        Get.toNamed(
+          '/produk',
+          id: 1,
+        );
+
+      case FeedActionType.topMover:
+        Get.find<SidebarController>().activeIndex.value = 1;
+
+        Get.toNamed(
+          '/transaksi',
+          id: 1,
+        );
       case FeedActionType.none:
         break;
     }
@@ -247,7 +295,10 @@ class _BusinessFeedBillboardState extends State<BusinessFeedBillboard> with Tick
                   },
                   itemBuilder: (context, index) {
                     final slide = slides[index];
-                    final scene = showIntro ? null : slide.scenes?[currentScene];
+                    final scene = showIntro ? null : slide.scenes?.elementAtOrNull(currentScene);
+                    final reveal = scene?.reveals?.elementAtOrNull(
+                      currentReveal,
+                    );
 
                     return _FeedSlide(
                       title: slide.title,
@@ -262,6 +313,8 @@ class _BusinessFeedBillboardState extends State<BusinessFeedBillboard> with Tick
                       isParking: isParking,
 
                       description: scene?.description ?? slide.description ?? '',
+                      notes: reveal?.notes,
+
                       icon: slide.icon,
                       color: slide.color,
                       // description: slide.description,
@@ -365,17 +418,6 @@ class _FeedSlide extends StatelessWidget {
 
     final parkedReveals = reveals?.take(parkedCount).toList() ?? [];
 
-    // print("FOCUS=${focusReveal?.headline}");
-
-    // print("CURRENT=$currentReveal");
-
-    // print("PARKED COUNT=$parkedCount");
-
-    // print("PARKED=${parkedReveals.map((e) => e.headline).toList()}");
-    // print("FOCUS BUILD = ${focusReveal?.headline}");
-    // print(
-    //   "STORY $currentSteps / $totalSteps",
-    // );
     if (scene == null) {
       return Container(
         padding: const EdgeInsets.all(10),
@@ -468,13 +510,16 @@ class _FeedSlide extends StatelessWidget {
                       color: color,
                     ),
                     const SizedBox(width: 8),
-                    InkWell(
-                      onTap: onActionTap,
-                      child: Text(
-                        actionLabel ?? "View Details",
-                        style: TextStyle(
-                          color: color,
-                          fontWeight: FontWeight.w600,
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: onActionTap,
+                        child: Text(
+                          actionLabel ?? "View Details",
+                          style: TextStyle(
+                            color: color,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -605,7 +650,7 @@ class _FeedSlide extends StatelessWidget {
                                               ),
                                               // Text(
                                               //   item.notes ?? '',
-                                              //   maxLines: 1,
+                                              //   maxLines: 2,
                                               //   overflow: TextOverflow.ellipsis,
                                               // ),
                                             ],

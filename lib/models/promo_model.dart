@@ -1,22 +1,28 @@
 class PromoModel {
-  final String status;
   final int activeCount;
-  final int schedule;
-  final List<PromoItem> promos;
+  final int scheduledCount;
+
+  final List<PromoItem> activePromos;
+  final List<PromoItem> scheduledPromos;
 
   PromoModel({
-    required this.status,
     required this.activeCount,
-    required this.schedule,
-    required this.promos,
+    required this.scheduledCount,
+    required this.activePromos,
+    required this.scheduledPromos,
   });
 
   factory PromoModel.fromJson(Map<String, dynamic> json) {
     return PromoModel(
-      status: json['status'] ?? 'NONE',
       activeCount: json['active_count'] ?? 0,
-      schedule: json['scheduled_count'] ?? 0,
-      promos: (json['promos'] as List<dynamic>?)
+      scheduledCount: json['scheduled_count'] ?? 0,
+      activePromos: (json['active_promos'] as List<dynamic>?)
+              ?.map(
+                (e) => PromoItem.fromJson(e),
+              )
+              .toList() ??
+          [],
+      scheduledPromos: (json['scheduled_promos'] as List<dynamic>?)
               ?.map(
                 (e) => PromoItem.fromJson(e),
               )

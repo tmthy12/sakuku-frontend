@@ -14,6 +14,7 @@ class ProductInsightResponse {
   final RestockInfo? restockInfo;
   final List<CTAEngine> ctaEngine;
   final CTACapital? ctaCapital;
+  final PromoLatestResult? promoLatestResult;
 
   ProductInsightResponse({
     required this.product,
@@ -31,10 +32,12 @@ class ProductInsightResponse {
     required this.restockInfo,
     required this.ctaEngine,
     this.ctaCapital,
+    this.promoLatestResult,
   });
 
   factory ProductInsightResponse.fromJson(Map<String, dynamic> json) {
     // print("🔥 FULL RESPONSE: $json");
+    print(json['summary']['decision']['promo_latest_result']);
     return ProductInsightResponse(
       product: ProductData.fromJson(json['product']),
       summary: SummaryData.fromJson(json['summary']),
@@ -59,6 +62,7 @@ class ProductInsightResponse {
               json['summary']['decision']['cta_capital'],
             )
           : null,
+      promoLatestResult: json['summary']['decision']['promo_latest_result'] != null ? PromoLatestResult.fromJson(json['summary']['decision']['promo_latest_result']) : null,
     );
   }
 }
@@ -363,6 +367,52 @@ class LifetimeStats {
       ageProduct: json['age_product'],
       lostDay: json['lost_days'],
       transactionCount: json['transaction_count'],
+    );
+  }
+}
+
+class PromoLatestResult {
+  final String promoName;
+  final int qtyUsed;
+  final double promoLift;
+  final int? targetQty;
+  final int baselineQty;
+  final num revenue;
+  final double paceRatio;
+  final String status;
+  final DateTime startDate;
+  final DateTime endDate;
+  final String summary;
+  final String recommend;
+  PromoLatestResult({
+    required this.promoName,
+    required this.promoLift,
+    required this.qtyUsed,
+    required this.baselineQty,
+    required this.paceRatio,
+    required this.revenue,
+    required this.status,
+    required this.startDate,
+    required this.endDate,
+    required this.recommend,
+    required this.summary,
+    this.targetQty,
+  });
+
+  factory PromoLatestResult.fromJson(Map<String, dynamic> json) {
+    return PromoLatestResult(
+      promoName: json['promo_name'],
+      promoLift: json['promo_lift'],
+      qtyUsed: json['final_qty'],
+      baselineQty: json['baseline_qty'],
+      paceRatio: json['pace_ratio'],
+      revenue: json['revenue'],
+      targetQty: json['target_qty'] ?? 0,
+      status: json['status'],
+      startDate: DateTime.parse(json['start_date']),
+      endDate: DateTime.parse(json["end_date"]),
+      summary: json['summary'],
+      recommend: json["recommendation"],
     );
   }
 }

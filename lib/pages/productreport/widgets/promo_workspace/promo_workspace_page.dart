@@ -212,6 +212,17 @@ class _PromoWorkSpace extends State<PromoWorkSpacePage> {
 
                     return;
                   }
+                  if (promoEndDate!.isBefore(promoStartDate!)) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          "Tanggal selesai tidak boleh lebih awal dari tanggal mulai.",
+                        ),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  }
 
                   final double promoMarginPercent = discountedPrice == 0 ? 0 : ((newMargin / discountedPrice) * 100).toDouble();
 
@@ -295,7 +306,28 @@ class _PromoWorkSpace extends State<PromoWorkSpacePage> {
     setState(() {
       if (isStart) {
         promoStartDate = picked;
+        if (promoEndDate != null && promoEndDate!.isBefore(promoStartDate!)) {
+          promoEndDate = null;
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                "Tanggal selesai direset karena tidak valid.",
+              ),
+            ),
+          );
+        }
       } else {
+        if (promoStartDate != null && picked.isBefore(promoStartDate!)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                "Tanggal selesai harus setelah tanggal mulai.",
+              ),
+            ),
+          );
+          return;
+        }
         promoEndDate = picked;
       }
     });

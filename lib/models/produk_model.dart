@@ -16,6 +16,8 @@ class ProdukModel {
   final String? promoType;
   final double? promoPrice;
   final String? promoStatus;
+  final bool isRestock;
+  final int? restockQty;
 
   ProdukModel({
     required this.namaProduk,
@@ -35,6 +37,8 @@ class ProdukModel {
     required this.promoPrice,
     required this.promoType,
     required this.promoStatus,
+    required this.isRestock,
+    this.restockQty,
   });
 
   factory ProdukModel.fromJson(Map<String, dynamic> json) {
@@ -56,6 +60,8 @@ class ProdukModel {
       promoType: json['promo_type'],
       promoPrice: json["promo_price"]?.toDouble(),
       promoStatus: json["promo_status"],
+      isRestock: json['is_restock'] ?? false,
+      restockQty: json['restock_qty'],
     );
   }
 }

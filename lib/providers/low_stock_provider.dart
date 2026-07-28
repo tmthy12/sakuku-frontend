@@ -4,6 +4,8 @@ import 'package:sakuku_desktop/models/dead_stock_model.dart';
 import 'package:sakuku_desktop/models/highlight_update_model.dart';
 import 'package:sakuku_desktop/models/new_produk_model.dart';
 import 'package:sakuku_desktop/models/promo_model.dart';
+import 'package:sakuku_desktop/models/promo_result_model.dart';
+import 'package:sakuku_desktop/models/summary_weekly.dart';
 import 'package:sakuku_desktop/models/tierl_list_model.dart';
 import '../api/pipe_api.dart';
 import '../models/low_stock.dart';
@@ -14,6 +16,9 @@ class DashboardProvider extends ChangeNotifier {
   LowStockResp? lowStock;
   tierListItem? topMoverWeekly;
   PromoModel? promoProduct;
+  SummaryWeekly? summaryWeekly;
+  List<ProductPromoResult> productPromoResult = [];
+
   bool isLoading = false;
   bool isUpdateLoad = false;
   bool isUpDs = false;
@@ -37,6 +42,20 @@ class DashboardProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> getSummaryWeekly() async {
+    isLoading = true;
+    notifyListeners();
+
+    try {
+      summaryWeekly = await service.getSummaryModel();
+    } catch (e) {
+      print("❌ Error fetch low stock: $e");
+    }
+
+    isLoading = false;
+    notifyListeners();
+  }
+
   Future<void> productPromo() async {
     print("MASUK PRODUCT PROMO");
     try {
@@ -45,6 +64,21 @@ class DashboardProvider extends ChangeNotifier {
       print("PROMO API = $res");
 
       promoProduct = res;
+
+      notifyListeners();
+    } catch (e) {
+      print("PROMO ERROR = $e");
+    }
+  }
+
+  Future<void> productPromoRes() async {
+    print("MASUK PRODUCT PROMO result");
+    try {
+      final res = await service.getResultPromo();
+
+      print("PROMO API = $res");
+
+      productPromoResult = res;
 
       notifyListeners();
     } catch (e) {

@@ -118,8 +118,8 @@ class _ProductReportPageState extends State<ProductreportPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildActionBar(),
-                  const SizedBox(height: 5),
+                  // _buildActionBar(),
+                  // const SizedBox(height: 5),
                   Expanded(
                     child: rightPanelMode == "promo"
                         ? PromoWorkSpacePage(
@@ -393,15 +393,32 @@ class _ProductReportPageState extends State<ProductreportPage> {
                     SwitchListTile(
                       value: tempLowStock,
                       title: const Text("Low Stock Only"),
-                      onChanged: (val) => setState(() => tempLowStock = val),
+                      // onChanged: (val) => setState(() => tempLowStock = val),
+
+                      onChanged: (val) {
+                        setState(() {
+                          tempLowStock = val;
+                          if (val) {
+                            isPromoMode = false;
+                          }
+                        });
+                      },
                     ),
                     const SizedBox(height: 10),
                     SwitchListTile(
                       value: isPromoMode,
                       title: const Text("Promo Only"),
-                      onChanged: (val) => setState(
-                        () => isPromoMode = val,
-                      ),
+                      // onChanged: (val) => setState(
+                      //   () => isPromoMode = val,
+                      // ),
+                      onChanged: (val) {
+                        setState(() {
+                          isPromoMode = val;
+                          if (val) {
+                            tempLowStock = false;
+                          }
+                        });
+                      },
                     ),
                     const SizedBox(height: 20),
                     Row(

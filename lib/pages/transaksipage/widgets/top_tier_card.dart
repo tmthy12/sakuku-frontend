@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sakuku_desktop/core/chart_range.dart';
 import 'package:sakuku_desktop/providers/tier_list_provider.dart';
-import 'package:sakuku_desktop/providers/product_insight_provider.dart';
+
 import 'dart:async';
-import 'package:sakuku_desktop/utils/hover_wrapper.dart';
-import 'package:sakuku_desktop/widgets/premium_tooltip.dart';
 
 class TopTierCard extends StatefulWidget {
   const TopTierCard({super.key});
@@ -183,70 +181,70 @@ class _TopTierCardState extends State<TopTierCard> {
 
         return Column(
           children: [
-            PremiumTooltip(
-              message: "Klik untuk melihat detail.",
-              TextColor: Colors.black,
-              child: HoverWrapper(
-                scale: 1.02,
-                child: InkWell(
-                  onTap: () {
-                    final tierProvider = context.read<TierListProvider>();
-                    final insightProvider = context.read<ProductInsightProvider>();
+            // PremiumTooltip(
+            //   message: "Klik untuk melihat detail.",
+            //   TextColor: Colors.black,
+            //   child: HoverWrapper(
+            //     scale: 1.02,
+            //     child: InkWell(
+            // onTap: () {
+            //   final tierProvider = context.read<TierListProvider>();
+            //   final insightProvider = context.read<ProductInsightProvider>();
 
-                    if (tierProvider.selectedIndex == index) {
-                      tierProvider.toggleIndex(index);
-                      insightProvider.clearInsight();
-                    } else {
-                      tierProvider.toggleIndex(index);
-                      insightProvider.loadInsight(
-                        productId: item.productId,
-                        rank: index + 1,
-                      );
-                    }
-                  },
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isActive ? const Color(0xFFE8F2FF) : Colors.transparent,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          "#${index + 1}",
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF287BFF),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          item.namaProduk,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        "${item.totalQty} pcs",
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.grey.shade700,
-                        ),
-                      ),
-                    ],
+            //   if (tierProvider.selectedIndex == index) {
+            //     tierProvider.toggleIndex(index);
+            //     insightProvider.clearInsight();
+            //   } else {
+            //     tierProvider.toggleIndex(index);
+            //     insightProvider.loadInsight(
+            //       productId: item.productId,
+            //       rank: index + 1,
+            //     );
+            //   }
+            // },
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isActive ? const Color(0xFFE8F2FF) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    "#${index + 1}",
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF287BFF),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    item.namaProduk,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Text(
+                  "${item.totalQty} pcs",
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey.shade700,
+                  ),
+                ),
+              ],
             ),
+            //     ),
+            //   ),
+            // ),
             const SizedBox(height: 6),
 
             /// 🔥 PROGRESS BAR

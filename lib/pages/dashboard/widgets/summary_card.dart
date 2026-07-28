@@ -47,7 +47,7 @@ class SummaryCard extends StatelessWidget {
           ],
         ),
         boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4)),
+          BoxShadow(color: Colors.black54, blurRadius: 10, offset: Offset(0, 4)),
         ],
       ),
       child: Column(

@@ -64,225 +64,159 @@ class CardDeepInsightReport extends StatelessWidget {
         final action = data.decision.finalAction;
         final actions = data.ctaEngine;
         final hasCapitalCTA = data.ctaCapital != null;
+        final hasPromoResult = data.promoLatestResult != null;
 
         final baseColor = actionColors[action] ?? Colors.grey;
         // print("CTA CAPITAL = ${data.ctaCapital}");
         // print("HAS CAPITAL = $hasCapitalCTA");
 
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.only(right: 15),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 🔥 HEADER
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: data.product.nama,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black,
+        return Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(right: 15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 🔥 HEADER
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: data.product.nama,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                  ),
                                 ),
-                              ),
-                              TextSpan(
-                                text: " ${normalizeNetto(data.product.netto)}",
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: Colors.grey[700],
-                                  fontWeight: FontWeight.w500,
+                                TextSpan(
+                                  text: " ${normalizeNetto(data.product.netto)}",
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: Colors.grey[700],
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        Text(
-                          data.classification.movement,
-                          style: TextStyle(
-                            color: Colors.grey[600],
+                          Text(
+                            data.classification.movement,
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          data.classification.recentMovement,
-                          style: TextStyle(
-                            color: Colors.grey[600],
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        if (data.promoProduct.promoStatus != null) PromoBadge(data: data),
-                      ],
-                    ),
-                    const Spacer(),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: baseColor,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            action,
-                            style: const TextStyle(
-                              color: Colors.white,
+                          const SizedBox(height: 10),
+                          Text(
+                            data.classification.recentMovement,
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
+                          const SizedBox(height: 10),
+                          if (data.promoProduct.promoStatus != null) PromoBadge(data: data),
+                        ],
+                      ),
+                      const Spacer(),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: baseColor,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              action,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // 🔥 MAIN INSIGHT
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: baseColor.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          data.narrative?.summary ?? "-",
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
+                        const SizedBox(height: 8),
+                        ...data.narrative!.highlights.map((h) => Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text("• "),
+                                  Expanded(child: Text(h)),
+                                ],
+                              ),
+                            )),
                       ],
                     ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // 🔥 MAIN INSIGHT
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: baseColor.withOpacity(0.08),
-                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+
+                  const SizedBox(height: 16),
+
+                  // 🔥 CHART
+                  const Text("7 Days Sales Trend", style: TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  buildSalesChart(
+                    data.dailySales,
+                    data.trend.velocityShift,
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // 🔥 QUICK METRICS
+                  Row(
                     children: [
-                      Text(
-                        data.narrative?.summary ?? "-",
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 8),
-                      ...data.narrative!.highlights.map((h) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text("• "),
-                                Expanded(child: Text(h)),
-                              ],
-                            ),
-                          )),
+                      _metricBox("Sold", data.summary.totalQty),
+                      _metricBox("Profit", rupiah(data.summary.totalProfit)),
+                      _metricBox("Stock", data.product.stok),
                     ],
                   ),
-                ),
 
-                const SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
-                // 🔥 CHART
-                const Text("7 Days Sales Trend", style: TextStyle(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 8),
-                buildSalesChart(
-                  data.dailySales,
-                  data.trend.velocityShift,
-                ),
-
-                const SizedBox(height: 16),
-
-                // 🔥 QUICK METRICS
-                Row(
-                  children: [
-                    _metricBox("Sold", data.summary.totalQty),
-                    _metricBox("Profit", rupiah(data.summary.totalProfit)),
-                    _metricBox("Stock", data.product.stok),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // 🔥 ADVANCED DETAILS
-                Theme(
-                  data: Theme.of(context).copyWith(
-                    dividerColor: Colors.transparent,
-                  ),
-                  child: ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    minTileHeight: 0,
-                    childrenPadding: const EdgeInsets.only(
-                      left: 5,
-                      right: 12,
-                      bottom: 12,
-                    ),
-                    title: const Text(
-                      "Advanced Details",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
-                    ),
-                    children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Wrap(
-                          alignment: WrapAlignment.start,
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: [
-                            _infoCard("Selling Days", "${data.metricsLifeTime.selling}"),
-                            _infoCard("Lost Days", "${data.metricsLifeTime.lostDay}"),
-                            _infoCard("Active Days", "${data.metricsLifeTime.daysActive}"),
-                            _infoCard("Transaction", "${data.metricsLifeTime.transactionCount}"),
-                            _infoCard("Category", data.product.kategori),
-                            _infoCard("Buy Price", rupiah(data.product.hargaBeli)),
-                            _infoCard("Sell Price", rupiah(data.product.hargaJual)),
-                            _infoCard("Total Selling", rupiah(data.summary.totalJual)),
-                            _infoCard("Margin Per Pcs", rupiah(data.product.marginRp)),
-                            _infoCard("Supplier", "No Brand"),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Theme(
-                  data: Theme.of(context).copyWith(
-                    dividerColor: Colors.transparent,
-                  ),
-                  child: ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    minTileHeight: 0,
-                    childrenPadding: const EdgeInsets.only(
-                      left: 5,
-                      right: 12,
-                      bottom: 12,
-                    ),
-                    title: const Text(
-                      "History Restock",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
-                    ),
-                    children: [
-                      RestockHistoryCard(
-                        histories: histories,
-                        avgInterval: avgInterval,
-                      ),
-                    ],
-                  ),
-                ),
-                if (data.promoProduct.isPromo)
+                  // 🔥 ADVANCED DETAILS
                   Theme(
                     data: Theme.of(context).copyWith(
                       dividerColor: Colors.transparent,
+                      splashColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      splashFactory: NoSplash.splashFactory,
                     ),
                     child: ExpansionTile(
                       tilePadding: EdgeInsets.zero,
@@ -293,7 +227,7 @@ class CardDeepInsightReport extends StatelessWidget {
                         bottom: 12,
                       ),
                       title: const Text(
-                        "Detail Promo",
+                        "Advanced Details",
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
@@ -307,23 +241,29 @@ class CardDeepInsightReport extends StatelessWidget {
                             spacing: 12,
                             runSpacing: 12,
                             children: [
-                              _infoCard("Promo Type", data.promoProduct.promoType ?? "-"),
-                              _infoCard("Promo Price", data.promoProduct.promoPrice != null ? rupiah(data.promoProduct.promoPrice!) : "-"),
-                              _infoCard("Start", formatDate2(data.promoProduct.startDate)),
-                              _infoCard("End", formatDate2(data.promoProduct.endDate)),
-                              _infoCard("Promo Scope", data.promoProduct.promoScope.toString()),
-                              _infoCard("Used Qty", data.promoProduct.usedQty?.toString() ?? "-"),
+                              _infoCard("Selling Days", "${data.metricsLifeTime.selling}"),
+                              _infoCard("Lost Days", "${data.metricsLifeTime.lostDay}"),
+                              _infoCard("Active Days", "${data.metricsLifeTime.daysActive}"),
+                              _infoCard("Transaction", "${data.metricsLifeTime.transactionCount}"),
+                              _infoCard("Category", data.product.kategori),
+                              _infoCard("Buy Price", rupiah(data.product.hargaBeli)),
+                              _infoCard("Sell Price", rupiah(data.product.hargaJual)),
+                              _infoCard("Total Selling", rupiah(data.summary.totalJual)),
+                              _infoCard("Margin Per Pcs", rupiah(data.product.marginRp)),
+                              _infoCard("Supplier", "No Brand"),
                             ],
                           ),
                         ),
                       ],
                     ),
                   ),
-
-                if (hasCapitalCTA)
                   Theme(
                     data: Theme.of(context).copyWith(
                       dividerColor: Colors.transparent,
+                      splashColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      splashFactory: NoSplash.splashFactory,
                     ),
                     child: ExpansionTile(
                       tilePadding: EdgeInsets.zero,
@@ -334,179 +274,451 @@ class CardDeepInsightReport extends StatelessWidget {
                         bottom: 12,
                       ),
                       title: const Text(
-                        "Inventory Capital",
+                        "History Restock",
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
                         ),
                       ),
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: Colors.orange.withOpacity(.08),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: Colors.orange.withOpacity(.25),
+                        RestockHistoryCard(
+                          histories: histories,
+                          avgInterval: avgInterval,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (data.promoProduct.isPromo)
+                    Theme(
+                      data: Theme.of(context).copyWith(
+                        dividerColor: Colors.transparent,
+                        splashColor: Colors.transparent,
+                        hoverColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
+                        splashFactory: NoSplash.splashFactory,
+                      ),
+                      child: ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        minTileHeight: 0,
+                        childrenPadding: const EdgeInsets.only(
+                          left: 5,
+                          right: 12,
+                          bottom: 12,
+                        ),
+                        title: const Text(
+                          "Detail Promo",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Wrap(
+                              alignment: WrapAlignment.start,
+                              spacing: 12,
+                              runSpacing: 12,
+                              children: [
+                                _infoCard("Promo Type", data.promoProduct.promoType ?? "-"),
+                                _infoCard("Promo Price", data.promoProduct.promoPrice != null ? rupiah(data.promoProduct.promoPrice!) : "-"),
+                                _infoCard("Start", formatDate2(data.promoProduct.startDate)),
+                                _infoCard("End", formatDate2(data.promoProduct.endDate)),
+                                _infoCard("Promo Scope", data.promoProduct.promoScope.toString()),
+                                _infoCard("Used Qty", data.promoProduct.usedQty?.toString() ?? "-"),
+                              ],
                             ),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              /// HEADER
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: Colors.orange.withOpacity(.15),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const Icon(
-                                      Icons.account_balance_wallet_outlined,
-                                      size: 20,
-                                      color: Colors.orange,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  const Text(
-                                    "Capital Exposure",
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
+                        ],
+                      ),
+                    ),
+
+                  if (hasCapitalCTA)
+                    Theme(
+                      data: Theme.of(context).copyWith(
+                        dividerColor: Colors.transparent,
+                        splashColor: Colors.transparent,
+                        hoverColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
+                        splashFactory: NoSplash.splashFactory,
+                      ),
+                      child: ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        minTileHeight: 0,
+                        childrenPadding: const EdgeInsets.only(
+                          left: 5,
+                          right: 12,
+                          bottom: 12,
+                        ),
+                        title: const Text(
+                          "Inventory Capital",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.withOpacity(.08),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: Colors.orange.withOpacity(.25),
                               ),
-
-                              const SizedBox(height: 20),
-
-                              /// HERO NUMBER
-                              Text(
-                                rupiah(data.ctaCapital?.idleCapital ?? 0),
-                                style: const TextStyle(
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-
-                              const SizedBox(height: 4),
-
-                              Text(
-                                "Estimated capital tied up in inventory",
-                                style: TextStyle(
-                                  color: Colors.grey.shade600,
-                                  fontSize: 12,
-                                ),
-                              ),
-
-                              const SizedBox(height: 20),
-
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _infoCard(
-                                      "Coverage",
-                                      "${data.ctaCapital?.coverageDay ?? 0} Days",
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 14,
-                                      ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                /// HEADER
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(8),
                                       decoration: BoxDecoration(
-                                        color: Colors.orange.withOpacity(.12),
-                                        borderRadius: BorderRadius.circular(12),
+                                        color: Colors.orange.withOpacity(.15),
+                                        borderRadius: BorderRadius.circular(10),
                                       ),
-                                      child: const Row(
-                                        children: [
-                                          Icon(
-                                            Icons.warning_amber_rounded,
-                                            size: 18,
-                                            color: Colors.orange,
-                                          ),
-                                          SizedBox(width: 8),
-                                          Expanded(
-                                            child: Text(
-                                              "FREE UP CAPITAL",
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 12,
+                                      child: const Icon(
+                                        Icons.account_balance_wallet_outlined,
+                                        size: 20,
+                                        color: Colors.orange,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    const Text(
+                                      "Capital Exposure",
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                const SizedBox(height: 20),
+
+                                /// HERO NUMBER
+                                Text(
+                                  rupiah(data.ctaCapital?.idleCapital ?? 0),
+                                  style: const TextStyle(
+                                    fontSize: 30,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+
+                                const SizedBox(height: 4),
+
+                                Text(
+                                  "Estimated capital tied up in inventory",
+                                  style: TextStyle(
+                                    color: Colors.grey.shade600,
+                                    fontSize: 12,
+                                  ),
+                                ),
+
+                                const SizedBox(height: 20),
+
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _infoCard(
+                                        "Coverage",
+                                        "${data.ctaCapital?.coverageDay ?? 0} Days",
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 14,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.orange.withOpacity(.12),
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: const Row(
+                                          children: [
+                                            Icon(
+                                              Icons.warning_amber_rounded,
+                                              size: 18,
+                                              color: Colors.orange,
+                                            ),
+                                            SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                "FREE UP CAPITAL",
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 12,
+                                                ),
                                               ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  if (hasPromoResult)
+                    Theme(
+                      data: Theme.of(context).copyWith(
+                        dividerColor: Colors.transparent,
+                        splashColor: Colors.transparent,
+                        hoverColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
+                        splashFactory: NoSplash.splashFactory,
+                      ),
+                      child: ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        minTileHeight: 0,
+                        childrenPadding: const EdgeInsets.only(
+                          left: 5,
+                          right: 12,
+                          bottom: 12,
+                        ),
+                        title: const Text(
+                          "Promo result",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.withOpacity(.05),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: Colors.orange.withOpacity(.20),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                /// HEADER
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.orange.withOpacity(.15),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: const Icon(
+                                        Icons.emoji_events_rounded,
+                                        color: Colors.orange,
+                                        size: 20,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            data.promoLatestResult?.promoName ?? "",
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 15,
+                                            ),
+                                          ),
+                                          Text(
+                                            "${formatDateNull(data.promoLatestResult?.startDate)} - ${formatDateNull(data.promoLatestResult?.endDate)}",
+                                            style: TextStyle(
+                                              color: Colors.grey.shade600,
+                                              fontSize: 11,
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
+                                  ],
+                                ),
+
+                                const SizedBox(height: 22),
+
+                                /// STATUS
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
                                   ),
-                                ],
-                              ),
-                            ],
+                                  decoration: BoxDecoration(
+                                    color: getPromoColor(
+                                      data.promoLatestResult?.status,
+                                    ).withOpacity(.12),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    data.promoLatestResult?.status ?? "",
+                                    style: TextStyle(
+                                      color: getPromoColor(
+                                        data.promoLatestResult?.status,
+                                      ),
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+
+                                const SizedBox(height: 14),
+
+                                Text(
+                                  data.promoLatestResult?.summary ?? '',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.grey.shade700,
+                                    height: 1.45,
+                                  ),
+                                ),
+
+                                const SizedBox(height: 22),
+
+                                Wrap(
+                                  spacing: 12,
+                                  runSpacing: 12,
+                                  children: [
+                                    SizedBox(
+                                      width: 170,
+                                      child: _infoCard(
+                                        "Promo Lift",
+                                        "${data.promoLatestResult?.promoLift.toStringAsFixed(1)}%",
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 170,
+                                      child: _infoCard(
+                                        "Revenue",
+                                        rupiah(
+                                          data.promoLatestResult?.revenue ?? 0,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 170,
+                                      child: _infoCard(
+                                        "Sold",
+                                        "${data.promoLatestResult?.qtyUsed} pcs",
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 170,
+                                      child: _infoCard(
+                                        "Baseline",
+                                        "${data.promoLatestResult?.baselineQty} pcs",
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                const SizedBox(height: 22),
+
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    color: Colors.green.withOpacity(.08),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: Colors.green.withOpacity(.18),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.lightbulb_outline,
+                                        color: Colors.green,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          data.promoLatestResult?.recommend ?? '',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.green.shade800,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  Theme(
+                    data: Theme.of(context).copyWith(
+                      dividerColor: Colors.transparent,
+                      splashColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      splashFactory: NoSplash.splashFactory,
+                    ),
+                    child: ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      minTileHeight: 0,
+                      childrenPadding: const EdgeInsets.only(
+                        left: 5,
+                        right: 12,
+                        bottom: 12,
+                      ),
+                      title: const Text(
+                        "Recommended Actions",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Wrap(
+                            spacing: 12,
+                            runSpacing: 12,
+                            children: actions.map((action) {
+                              return ElevatedButton.icon(
+                                onPressed: () {
+                                  if (action.type == "PROMO") {
+                                    onCreatePromo?.call();
+                                  } else if (action.type == "RESTOCK") {
+                                    onRestock?.call();
+                                  } else if (action.type == "CAMPAIGN") {
+                                    onCampaignPush?.call();
+                                  }
+                                },
+                                icon: Icon(getCTAIcon(action.type)),
+                                label: Text(action.label),
+                              );
+                            }).toList(),
                           ),
-                        )
+                        ),
+                        if (actions.isEmpty)
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.green.shade50,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Text(
+                              "No immediate action required.",
+                            ),
+                          )
                       ],
                     ),
                   ),
-                Theme(
-                  data: Theme.of(context).copyWith(
-                    dividerColor: Colors.transparent,
-                  ),
-                  child: ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    minTileHeight: 0,
-                    childrenPadding: const EdgeInsets.only(
-                      left: 5,
-                      right: 12,
-                      bottom: 12,
-                    ),
-                    title: const Text(
-                      "Recommended Actions",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
-                    ),
-                    children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: actions.map((action) {
-                            return ElevatedButton.icon(
-                              onPressed: () {
-                                if (action.type == "PROMO") {
-                                  onCreatePromo?.call();
-                                } else if (action.type == "RESTOCK") {
-                                  onRestock?.call();
-                                } else if (action.type == "CAMPAIGN") {
-                                  onCampaignPush?.call();
-                                }
-                              },
-                              icon: Icon(getCTAIcon(action.type)),
-                              label: Text(action.label),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                      if (actions.isEmpty)
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.green.shade50,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Text(
-                            "No immediate action required.",
-                          ),
-                        )
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -589,5 +801,27 @@ class CardDeepInsightReport extends StatelessWidget {
 
   String normalizeNetto(String netto) {
     return netto.toLowerCase().replaceAll(RegExp(r'\s+'), '').replaceAll('gram', 'g').replaceAll('gr', 'g').replaceAll('ml.', 'ml');
+  }
+}
+
+Color getPromoColor(String? status) {
+  switch (status) {
+    case "EXCELLENT":
+      return Colors.green;
+
+    case "SUCCESS":
+      return Colors.blue;
+
+    case "NEUTRAL":
+      return Colors.orange;
+
+    case "WEAK":
+      return Colors.deepOrange;
+
+    case "FAILED":
+      return Colors.red;
+
+    default:
+      return Colors.grey;
   }
 }

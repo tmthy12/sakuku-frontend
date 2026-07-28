@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:sakuku_desktop/models/capital_model.dart';
 import 'package:sakuku_desktop/models/highlight_update_model.dart';
 import 'package:sakuku_desktop/models/low_stock.dart';
 import 'package:sakuku_desktop/models/new_produk_model.dart';
 import 'package:sakuku_desktop/models/promo_model.dart';
+import 'package:sakuku_desktop/models/promo_result_model.dart';
+import 'package:sakuku_desktop/models/summary_weekly.dart';
 import 'package:sakuku_desktop/models/tierl_list_model.dart';
 import 'package:sakuku_desktop/providers/low_stock_provider.dart';
 import 'package:sakuku_desktop/utils/helper_page.dart';
@@ -11,6 +14,41 @@ import 'business_feed_item.dart';
 import 'business_feed_type.dart';
 
 class BusinessFeedFactory {
+  static BusinessFeedItem? getSummaryWeekly(
+    SummaryWeekly? summaryWeekly,
+  ) {
+    if (summaryWeekly == null) return null;
+    final start = DateTime.parse(
+      summaryWeekly.startDt,
+    );
+
+    final end = DateTime.parse(
+      summaryWeekly.endDt,
+    );
+
+    final period = "${DateFormat('dd MMM').format(start)} - "
+        "${DateFormat('dd MMM yyyy').format(end)}";
+
+    return BusinessFeedItem(
+      type: FeedType.weeklySummary,
+      title: "SUMMARY WEEKLY",
+      headline: rupiah(summaryWeekly.totalPenjualan),
+      subtitle: "${numberFormat(summaryWeekly.totalTx)} Transactions",
+      description: period,
+      icon: Icons.money,
+      color: Colors.lightBlueAccent,
+      actionLabel: "View Details",
+      actionType: FeedActionType.none,
+      scenes: [
+        BusinessFeedScene(
+          headline: rupiah(summaryWeekly.totalProfit),
+          subtitle: "Profit Generated",
+          description: "${numberFormat(summaryWeekly.totalProductMove)} Units Sold",
+        )
+      ],
+    );
+  }
+
   static BusinessFeedItem? buildLowStock(
     LowStockResp? lowStock,
   ) {
@@ -50,6 +88,7 @@ class BusinessFeedFactory {
       icon: Icons.auto_awesome_rounded,
       color: const Color(0xFF2563EB),
       actionLabel: "View Product",
+      actionType: FeedActionType.newProduct,
       scenes: [
         BusinessFeedScene(
           headline: "${products.length}",
@@ -86,6 +125,7 @@ class BusinessFeedFactory {
       icon: Icons.trending_up_rounded,
       color: const Color(0xFF10B981),
       actionLabel: "View Product",
+      actionType: FeedActionType.topMover,
       scenes: null,
     );
   }
@@ -95,46 +135,111 @@ class BusinessFeedFactory {
   ) {
     if (promo == null) return null;
 
-    if (promo.promos.isEmpty) return null;
-
-    final isScheduled = promo.status == "SCHEDULED";
+    if (promo.activePromos.isEmpty) return null;
 
     return BusinessFeedItem(
-      type: isScheduled ? FeedType.promoScheduled : FeedType.promoActive,
-      title: isScheduled ? "PROMO SCHEDULED" : "PROMO ACTIVE",
-      headline: isScheduled ? "${promo.schedule} Scheduled" : "${promo.activeCount} Active",
-      subtitle: isScheduled ? "Campaign Starting Soon" : "Campaign Running",
+      type: FeedType.promoActive,
+      title: "PROMO ACTIVE",
+      headline: "${promo.activeCount} Active",
+      description: "Campaign Running",
       icon: Icons.local_offer_rounded,
-      color: isScheduled ? Colors.pinkAccent : Colors.orangeAccent,
+      color: Colors.orangeAccent,
       actionLabel: "View Promo",
       actionType: FeedActionType.promo,
       scenes: [
-        // BusinessFeedScene(
-        //   headline: "${promo.activeCount} Active Campaign",
-        //   subtitle: "Promotion currently running",
-        //   description: "${promo.schedule} scheduled campaign",
-        // ),
         BusinessFeedScene(
           type: SceneType.showcase,
-          headline: isScheduled ? "${promo.schedule} Scheduled" : "${promo.activeCount} Active",
-          subtitle: isScheduled ? "Campaign Starting Soon" : "Campaign Running",
-          reveals: promo.promos.map(
+          headline: "${promo.activeCount} Active",
+          subtitle: "Campaign Running",
+          reveals: promo.activePromos.map(
             (item) {
               final saving = item.originalPrice - item.promoPrice;
 
               return BusinessFeedReveal(
                 headline: item.promoLabel,
                 subtitle: item.namaProduk,
-                description: isScheduled ? "Start Tomorrow • Save ${rupiah(saving)}" : "${item.daysRemaining} Days Left • Save ${rupiah(saving)}",
+                description: "${item.daysRemaining} Days Left • Save ${rupiah(saving)}",
                 notes: item.notes,
               );
             },
           ).toList(),
         ),
         BusinessFeedScene(
-          headline: isScheduled ? "${promo.schedule} Scheduled" : "${promo.activeCount} Active",
-          subtitle: isScheduled ? "Campaign Starting Soon" : "Campaign Running",
-          description: isScheduled ? "Start Tomorrow" : "Days Left",
+          headline: "${promo.activeCount} Active",
+          subtitle: "Campaign Running",
+          description: "Monitor stock impact and campaign result",
+        ),
+      ],
+    );
+  }
+
+  static BusinessFeedItem? buildResult(
+    List<ProductPromoResult> result,
+  ) {
+    if (result.isEmpty) return null;
+    return BusinessFeedItem(
+      type: FeedType.promoResult,
+      title: "PROMO RESULT",
+      headline: "Latest Campaign Results",
+      description: "Review the performance of your recent promotions.",
+      icon: Icons.report_outlined,
+      color: const Color(0xFF10B981),
+      actionLabel: "View Product",
+      actionType: FeedActionType.topMover,
+      scenes: [
+        BusinessFeedScene(
+          type: SceneType.showcase,
+          headline: "PROMO REPORT",
+          reveals: result.map((item) {
+            return BusinessFeedReveal(
+              headline: item.promoName,
+              subtitle: item.productName,
+              description: "${item.status} • Lift ${item.promoLift.toStringAsFixed(1)}%",
+              // notes: item.summary,
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  static BusinessFeedItem? buildScheduled(
+    PromoModel? scheduled,
+  ) {
+    if (scheduled == null) return null;
+    if (scheduled.scheduledPromos.isEmpty) return null;
+
+    return BusinessFeedItem(
+      type: FeedType.promoScheduled,
+      title: "PROMO SCHEDULED",
+      headline: "${scheduled.scheduledCount} Scheduled",
+      description: "Campaign scheduled",
+      icon: Icons.schedule_outlined,
+      color: Colors.pinkAccent,
+      actionLabel: "View Scheduled",
+      actionType: FeedActionType.promo,
+      scenes: [
+        BusinessFeedScene(
+          type: SceneType.showcase,
+          headline: "${scheduled.scheduledCount} Scheduled",
+          subtitle: "Campaign Starting Soon",
+          reveals: scheduled.scheduledPromos.map(
+            (item) {
+              final saving = item.originalPrice - item.promoPrice;
+
+              return BusinessFeedReveal(
+                headline: item.promoLabel,
+                subtitle: item.namaProduk,
+                description: "Starts in ${item.daysRemaining} Days • Save ${rupiah(saving)}",
+                notes: item.notes,
+              );
+            },
+          ).toList(),
+        ),
+        BusinessFeedScene(
+          headline: "${scheduled.scheduledCount} Scheduled",
+          subtitle: "Campaign Starting Soon",
+          description: "Start Tomorrow",
         ),
       ],
     );
@@ -153,6 +258,8 @@ class BusinessFeedFactory {
       description: "Latest: ${item?.name} (+${item?.qty} pcs)",
       icon: Icons.inventory_2_outlined,
       color: Colors.blue,
+      actionLabel: "View Details",
+      actionType: FeedActionType.restock,
       scenes: null,
     );
   }
@@ -217,6 +324,14 @@ class BusinessFeedFactory {
   ) {
     final feeds = <BusinessFeedItem>[];
 
+    final summaryWeekly = getSummaryWeekly(
+      dashboard.summaryWeekly,
+    );
+
+    if (summaryWeekly != null) {
+      feeds.add(summaryWeekly);
+    }
+
     final lowStockFeed = BusinessFeedFactory.buildLowStock(
       dashboard.lowStock,
     );
@@ -247,6 +362,14 @@ class BusinessFeedFactory {
       feeds.add(productPromo);
     }
 
+    final productScheduled = buildScheduled(
+      dashboard.promoProduct,
+    );
+
+    if (productScheduled != null) {
+      feeds.add(productScheduled);
+    }
+
     final restockFeed = buildRestock(
       dashboard.updates,
     );
@@ -261,6 +384,13 @@ class BusinessFeedFactory {
 
     if (capitalAlert != null) {
       feeds.add(capitalAlert);
+    }
+
+    final promoResult = buildResult(
+      dashboard.productPromoResult,
+    );
+    if (promoResult != null) {
+      feeds.add(promoResult);
     }
 
     // print("TOP MOVER = ${dashboard.topMoverWeekly?.namaProduk}");

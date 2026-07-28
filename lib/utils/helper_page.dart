@@ -21,6 +21,12 @@ String formatDate2(dynamic raw) {
   return DateFormat("dd MMM yyyy – HH:mm").format(date);
 }
 
+String formatDateNull(DateTime? date) {
+  if (date == null) return "-";
+
+  return DateFormat("dd MMM yyyy").format(date);
+}
+
 String formatNetto(String raw) {
   final value = raw.trim().toLowerCase();
 
@@ -83,6 +89,10 @@ class ProductAction {
   });
 }
 
+String numberFormat(num value) {
+  return NumberFormat.decimalPattern('id_ID').format(value);
+}
+
 final List<String> categories = [
   // "All",
   "FOOD",
@@ -97,6 +107,7 @@ final List<String> categories = [
   "FEMINIME HYGIENE",
   "CONDIMENTS",
   "FORMULA",
+  "CIGARETTE",
 ];
 
 final List<String> movement = [

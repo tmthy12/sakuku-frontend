@@ -7,8 +7,11 @@ import 'package:sakuku_desktop/models/dead_stock_model.dart';
 import 'package:sakuku_desktop/models/highlight_update_model.dart';
 import 'package:sakuku_desktop/models/low_stock.dart';
 import 'package:sakuku_desktop/models/new_produk_model.dart';
+import 'package:sakuku_desktop/models/promo_result_model.dart';
 import 'package:sakuku_desktop/models/restock_model.dart';
 import 'package:sakuku_desktop/models/summary_model.dart';
+import 'package:sakuku_desktop/models/summary_weekly.dart';
+import 'package:sakuku_desktop/models/transaction_analytics_model.dart';
 import 'package:sakuku_desktop/models/transactions_header_model.dart';
 import 'package:sakuku_desktop/models/update_meta_model.dart';
 import '../models/produk_model.dart';
@@ -44,6 +47,8 @@ Future<PaginatedProduct> getPaginated(
   String? movement,
   bool lowStock = false,
   bool isPromo = false,
+  bool isRestock = false,
+  bool isNewProduct = false,
 }) async {
   final queryParams = {
     'page': page.toString(),
@@ -52,7 +57,9 @@ Future<PaginatedProduct> getPaginated(
     if (category != null && category.isNotEmpty && category != 'All') 'category': category,
     if (movement != null && movement.isNotEmpty && movement != 'All') 'movement': movement,
     if (lowStock) 'low_stock': 'true',
-    if (isPromo) 'is_promo': 'true'
+    if (isPromo) 'is_promo': 'true',
+    if (isRestock) 'is_restock': 'true',
+    if (isNewProduct) 'is_new_produk': 'true',
   };
 
   final uri = Uri.parse('$baseUrl/products/get_paginated_product').replace(
@@ -193,6 +200,18 @@ class TransactionApi {
 
     return PaginatedTransac.fromJson(jsonDecode(resp.body));
   }
+
+  static Future<TransactionsAnalyticsModel> getTransactionAnalytics({
+    String rangeType = "today",
+  }) async {
+    final resp = await dio.get(
+      "/transaction/analytics",
+      queryParameters: {
+        "range_type": rangeType,
+      },
+    );
+    return TransactionsAnalyticsModel.fromJson(resp.data);
+  }
 }
 
 class TierListApi {
@@ -275,5 +294,18 @@ class DashboardService {
     );
 
     return CapitalModel.fromJson(response.data);
+  }
+
+  Future<List<ProductPromoResult>> getResultPromo() async {
+    final resp = await dio.get(
+      '/products/promo-result',
+    );
+    final List list = resp.data;
+    return list.map((e) => ProductPromoResult.fromJson(e)).toList();
+  }
+
+  Future<SummaryWeekly> getSummaryModel() async {
+    final resp = await dio.get("/summary/weekly");
+    return SummaryWeekly.fromJson(resp.data);
   }
 }
