@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sakuku_desktop/core/chart_range.dart';
+import 'package:sakuku_desktop/pages/auth/controller/auth_controller.dart';
+import 'package:sakuku_desktop/pages/controller/business_controller.dart';
 import 'package:sakuku_desktop/pages/dashboard/widgets/best_seller_card.dart';
 import 'package:sakuku_desktop/pages/dashboard/widgets/summary_card.dart';
 import 'package:sakuku_desktop/providers/low_stock_provider.dart';
@@ -109,6 +111,14 @@ class _DashboardPageState extends State<DashboardPage> {
           const SummaryCard(),
           const SizedBox(height: 15),
           BestSellerCard(),
+          const SizedBox(height: 15),
+          ElevatedButton(
+            onPressed: () async {
+              await context.read<AuthController>().logout();
+              context.read<BusinessController>().clearBusiness();
+            },
+            child: const Text("Logout"),
+          )
         ],
       ),
     );

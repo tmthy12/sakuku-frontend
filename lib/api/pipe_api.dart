@@ -1,6 +1,17 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
+import 'package:sakuku_desktop/models/business/expense/business_expense_create.dart';
+import 'package:sakuku_desktop/models/business/expense/business_expense_response.dart';
+import 'package:sakuku_desktop/models/business/expense/business_expense_update.dart';
+import 'package:sakuku_desktop/models/business/setup/business_finance_model.dart';
+import 'package:sakuku_desktop/models/business/response/business_finance_response_model.dart';
+import 'package:sakuku_desktop/models/business/setup/business_profile_model.dart';
+import 'package:sakuku_desktop/models/business/response/business_profile_response_model.dart';
+import 'package:sakuku_desktop/models/business/setup/business_setting_model.dart';
+import 'package:sakuku_desktop/models/business/response/business_setting_response_model.dart';
+import 'package:sakuku_desktop/models/business/setup/business_setup_request.dart';
+import 'package:sakuku_desktop/models/business/response/business_setup_response.dart';
 import 'package:sakuku_desktop/models/capital_model.dart';
 import 'package:sakuku_desktop/models/create_promo_model.dart';
 import 'package:sakuku_desktop/models/dead_stock_model.dart';
@@ -14,6 +25,9 @@ import 'package:sakuku_desktop/models/summary_weekly.dart';
 import 'package:sakuku_desktop/models/transaction_analytics_model.dart';
 import 'package:sakuku_desktop/models/transactions_header_model.dart';
 import 'package:sakuku_desktop/models/update_meta_model.dart';
+import 'package:sakuku_desktop/pages/auth/models/login_response.dart';
+import 'package:sakuku_desktop/pages/auth/models/user_model.dart';
+import 'package:sakuku_desktop/services/auth/auth_session_storage.dart';
 import '../models/produk_model.dart';
 import '../models/tierl_list_model.dart';
 import 'package:intl/intl.dart';
@@ -202,14 +216,24 @@ class TransactionApi {
   }
 
   static Future<TransactionsAnalyticsModel> getTransactionAnalytics({
-    String rangeType = "today",
+    required String rangeType,
+    DateTime? start,
+    DateTime? end,
   }) async {
+    final query = {
+      "range_type": rangeType,
+    };
+
+    if (rangeType == "custom") {
+      query["start"] = DateFormat("yyyy-MM-dd").format(start!);
+      query["end"] = DateFormat("yyyy-MM-dd").format(end!);
+    }
+
     final resp = await dio.get(
       "/transaction/analytics",
-      queryParameters: {
-        "range_type": rangeType,
-      },
+      queryParameters: query,
     );
+
     return TransactionsAnalyticsModel.fromJson(resp.data);
   }
 }
@@ -307,5 +331,475 @@ class DashboardService {
   Future<SummaryWeekly> getSummaryModel() async {
     final resp = await dio.get("/summary/weekly");
     return SummaryWeekly.fromJson(resp.data);
+  }
+}
+
+class AuthApiService {
+  static const String baseUrl = "http://127.0.0.1:8000";
+  final AuthSessionStorage _session = AuthSessionStorage();
+
+  Future<UserModel?> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse("$baseUrl/auth/register"),
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
+        body: jsonEncode({
+          "name": name,
+          "email": email,
+          "password": password,
+        }),
+      );
+
+      if (response.statusCode != 201) {
+        print("REGISTER ERROR: ${response.statusCode}");
+        print(response.body);
+        return null;
+      }
+
+      final data = jsonDecode(response.body);
+
+      return UserModel.fromJson(data);
+    } catch (e) {
+      print("REGISTER EXCEPTION: $e");
+      return null;
+    }
+  }
+
+  // Future<UserModel?> login({
+  //   required String email,
+  //   required String password,
+  // }) async {
+  //   throw UnimplementedError();
+  // }
+
+  Future<UserModel?> checkSession() async {
+    try {
+      final token = await _session.getToken();
+      print("STORED TOKEN: $token");
+
+      if (token == null || token.isEmpty) {
+        return null;
+      }
+
+      final response = await http.get(
+        Uri.parse("$baseUrl/auth/me"),
+        headers: {
+          "Accept": "application/json",
+          "Authorization": "Bearer $token",
+        },
+      );
+
+      print("SESSION STATUS: ${response.statusCode}");
+      print("SESSION RESPONSE: ${response.body}");
+
+      if (response.statusCode != 200) {
+        await _session.clearToken();
+        return null;
+      }
+
+      final data = jsonDecode(response.body);
+
+      return UserModel.fromJson(data);
+    } catch (e) {
+      print("SESSION ERROR: $e");
+      return null;
+    }
+  }
+
+  Future<void> logout() async {
+    await _session.clearToken();
+  }
+
+  Future<LoginResponse?> login({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse("$baseUrl/auth/login"),
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
+        body: jsonEncode({
+          "email": email,
+          "password": password,
+        }),
+      );
+
+      print("LOGIN STATUS: ${response.statusCode}");
+      print("LOGIN RESPONSE: ${response.body}");
+
+      if (response.statusCode != 200) {
+        return null;
+      }
+
+      final data = jsonDecode(response.body);
+
+      final result = LoginResponse.fromJson(data);
+      print("NEW TOKEN: ${result.accessToken}");
+
+      await _session.saveToken(result.accessToken);
+
+      return result;
+    } catch (e) {
+      print("LOGIN ERROR: $e");
+      return null;
+    }
+  }
+}
+
+class BusinessApiService {
+  static const String baseUrl = "http://127.0.0.1:8000";
+
+  final AuthSessionStorage _session = AuthSessionStorage();
+
+  Future<bool> setupBusiness({
+    required BusinessSetupRequest request,
+  }) async {
+    try {
+      final token = await _session.getToken();
+
+      if (token == null || token.isEmpty) {
+        print("BUSINESS SETUP: TOKEN NOT FOUND");
+        return false;
+      }
+
+      final response = await http.post(
+        Uri.parse("$baseUrl/business/setup"),
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer $token",
+        },
+        body: jsonEncode(request.toJson()),
+      );
+
+      print("BUSINESS SETUP STATUS: ${response.statusCode}");
+      print("BUSINESS SETUP RESPONSE: ${response.body}");
+
+      if (response.statusCode != 201) {
+        return false;
+      }
+
+      return true;
+    } catch (e) {
+      print("BUSINESS SETUP ERROR: $e");
+      return false;
+    }
+  }
+
+  Future<BusinessSetupResponse?> getMyBusiness() async {
+    try {
+      final token = await _session.getToken();
+
+      if (token == null) {
+        print("BUSINESS ME: TOKEN NULL");
+        return null;
+      }
+
+      final response = await http.get(
+        Uri.parse("$baseUrl/business/me"),
+        headers: {
+          "Accept": "application/json",
+          "Authorization": "Bearer $token",
+        },
+      );
+
+      print("BUSINESS ME STATUS: ${response.statusCode}");
+      print("BUSINESS ME RESPONSE: ${response.body}");
+
+      if (response.statusCode != 200) {
+        return null;
+      }
+
+      final data = jsonDecode(response.body);
+
+      return BusinessSetupResponse.fromJson(data);
+    } catch (e) {
+      print("BUSINESS ME ERROR: $e");
+      return null;
+    }
+  }
+
+  Future<BusinessProfileResponse?> updateProfile({
+    required BusinessProfileUpdate payload,
+  }) async {
+    try {
+      final token = await _session.getToken();
+
+      if (token == null || token.isEmpty) {
+        print("BUSINESS UPDATE PROFILE: TOKEN NOT FOUND");
+        return null;
+      }
+
+      final response = await http.post(
+        Uri.parse("$baseUrl/business/update-profile"),
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer $token",
+        },
+        body: jsonEncode(payload.toJson()),
+      );
+
+      print(
+        "BUSINESS UPDATE PROFILE STATUS: ${response.statusCode}",
+      );
+      print(
+        "BUSINESS UPDATE PROFILE RESPONSE: ${response.body}",
+      );
+
+      if (response.statusCode != 200) {
+        return null;
+      }
+
+      final data = jsonDecode(response.body);
+
+      return BusinessProfileResponse.fromJson(data);
+    } catch (e) {
+      print("BUSINESS UPDATE PROFILE ERROR: $e");
+      return null;
+    }
+  }
+
+  Future<BusinessFinanceResponse?> updateFinance({
+    required BusinessFinanceUpdate payload,
+  }) async {
+    try {
+      final token = await _session.getToken();
+
+      if (token == null || token.isEmpty) {
+        print("BUSINESS UPDATE FINANCE: TOKEN NOT FOUND");
+        return null;
+      }
+
+      final response = await http.post(
+        Uri.parse("$baseUrl/business/update-finance"),
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer $token",
+        },
+        body: jsonEncode(payload.toJson()),
+      );
+
+      print(
+        "BUSINESS UPDATE FINANCE STATUS: "
+        "${response.statusCode}",
+      );
+
+      print(
+        "BUSINESS UPDATE FINANCE RESPONSE: "
+        "${response.body}",
+      );
+
+      if (response.statusCode != 200) {
+        return null;
+      }
+
+      final data = jsonDecode(response.body);
+
+      return BusinessFinanceResponse.fromJson(data);
+    } catch (e) {
+      print("BUSINESS UPDATE FINANCE ERROR: $e");
+      return null;
+    }
+  }
+
+  Future<BusinessSettingResponse?> updateSetting({
+    required BusinessSettingUpdate payload,
+  }) async {
+    try {
+      final token = await _session.getToken();
+
+      if (token == null || token.isEmpty) {
+        print("BUSINESS UPDATE SETTING: TOKEN NOT FOUND");
+        return null;
+      }
+
+      final response = await http.post(
+        Uri.parse("$baseUrl/business/update-setting"),
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer $token",
+        },
+        body: jsonEncode(payload.toJson()),
+      );
+
+      print(
+        "BUSINESS UPDATE SETTING STATUS: "
+        "${response.statusCode}",
+      );
+
+      print(
+        "BUSINESS UPDATE SETTING RESPONSE: "
+        "${response.body}",
+      );
+
+      if (response.statusCode != 200) {
+        return null;
+      }
+
+      final data = jsonDecode(response.body);
+
+      return BusinessSettingResponse.fromJson(data);
+    } catch (e) {
+      print("BUSINESS UPDATE SETTING ERROR: $e");
+      return null;
+    }
+  }
+
+  Future<List<BusinessExpenseResponse>> getExpenses() async {
+    try {
+      final token = await _session.getToken();
+
+      if (token == null || token.isEmpty) {
+        print("BUSINESS EXPENSE GET: TOKEN NOT FOUND");
+        return [];
+      }
+
+      final response = await http.get(
+        Uri.parse("$baseUrl/business/expenses"),
+        headers: {
+          "Accept": "application/json",
+          "Authorization": "Bearer $token",
+        },
+      );
+
+      print("BUSINESS EXPENSE GET STATUS: ${response.statusCode}");
+      print("BUSINESS EXPENSE GET RESPONSE: ${response.body}");
+
+      if (response.statusCode != 200) {
+        return [];
+      }
+
+      final List<dynamic> data = jsonDecode(response.body);
+
+      return data
+          .map(
+            (json) => BusinessExpenseResponse.fromJson(json),
+          )
+          .toList();
+    } catch (e) {
+      print("BUSINESS EXPENSE GET ERROR: $e");
+      return [];
+    }
+  }
+
+  Future<BusinessExpenseResponse?> createExpense({
+    required BusinessExpenseCreate payload,
+  }) async {
+    try {
+      final token = await _session.getToken();
+
+      if (token == null || token.isEmpty) {
+        print("BUSINESS EXPENSE CREATE: TOKEN NOT FOUND");
+        return null;
+      }
+
+      final response = await http.post(
+        Uri.parse("$baseUrl/business/expense"),
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer $token",
+        },
+        body: jsonEncode(payload.toJson()),
+      );
+
+      print("BUSINESS EXPENSE CREATE STATUS: ${response.statusCode}");
+      print("BUSINESS EXPENSE CREATE RESPONSE: ${response.body}");
+
+      if (response.statusCode != 201) {
+        return null;
+      }
+
+      final data = jsonDecode(response.body);
+
+      return BusinessExpenseResponse.fromJson(data);
+    } catch (e) {
+      print("BUSINESS EXPENSE CREATE ERROR: $e");
+      return null;
+    }
+  }
+
+  Future<BusinessExpenseResponse?> updateExpense({
+    required int expenseId,
+    required BusinessExpenseUpdate payload,
+  }) async {
+    try {
+      final token = await _session.getToken();
+
+      if (token == null || token.isEmpty) {
+        print("BUSINESS EXPENSE UPDATE: TOKEN NOT FOUND");
+        return null;
+      }
+
+      final response = await http.put(
+        Uri.parse("$baseUrl/business/expense/$expenseId"),
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer $token",
+        },
+        body: jsonEncode(payload.toJson()),
+      );
+
+      print("BUSINESS EXPENSE UPDATE STATUS: ${response.statusCode}");
+      print("BUSINESS EXPENSE UPDATE RESPONSE: ${response.body}");
+
+      if (response.statusCode != 200) {
+        return null;
+      }
+
+      final data = jsonDecode(response.body);
+
+      return BusinessExpenseResponse.fromJson(data);
+    } catch (e) {
+      print("BUSINESS EXPENSE UPDATE ERROR: $e");
+      return null;
+    }
+  }
+
+  Future<bool> deleteExpense({
+    required int expenseId,
+  }) async {
+    try {
+      final token = await _session.getToken();
+
+      if (token == null || token.isEmpty) {
+        print("BUSINESS EXPENSE DELETE: TOKEN NOT FOUND");
+        return false;
+      }
+
+      final response = await http.delete(
+        Uri.parse("$baseUrl/business/expense/$expenseId"),
+        headers: {
+          "Accept": "application/json",
+          "Authorization": "Bearer $token",
+        },
+      );
+
+      print("BUSINESS EXPENSE DELETE STATUS: ${response.statusCode}");
+      print("BUSINESS EXPENSE DELETE RESPONSE: ${response.body}");
+
+      if (response.statusCode != 200) {
+        return false;
+      }
+
+      return true;
+    } catch (e) {
+      print("BUSINESS EXPENSE DELETE ERROR: $e");
+      return false;
+    }
   }
 }

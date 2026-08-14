@@ -61,8 +61,6 @@ class TierListProvider with ChangeNotifier {
 
         tierlist = cached.items;
 
-        tierlist = cached.items;
-
         totalSoldSku = cached.summary.totalSkuSold;
         totalQtySold = cached.summary.totalQtySold;
         notifyListeners();

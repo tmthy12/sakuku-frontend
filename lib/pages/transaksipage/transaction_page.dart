@@ -215,6 +215,13 @@ class _TransaksiPageState extends State<TransaksiPage> {
           "Overview daily transactions",
           style: TextStyle(fontSize: 15, color: Colors.grey),
         ),
+        Text(
+          "View sales summaries, trends, and transaction analytics for your business.",
+          style: TextStyle(
+            fontSize: 12,
+            color: Colors.grey,
+          ),
+        ),
       ],
     );
   }

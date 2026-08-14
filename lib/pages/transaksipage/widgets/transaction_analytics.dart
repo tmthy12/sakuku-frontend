@@ -6,6 +6,7 @@ import 'package:sakuku_desktop/pages/transaksipage/widgets/widgets/hour_sales_ch
 import 'package:sakuku_desktop/pages/transaksipage/widgets/widgets/trend_sales.dart';
 import 'package:sakuku_desktop/providers/transactionListProvider.dart';
 import 'package:sakuku_desktop/utils/helper_page.dart';
+import 'package:intl/intl.dart';
 
 class TransactionAnalyticsCard extends StatefulWidget {
   const TransactionAnalyticsCard({super.key});
@@ -27,8 +28,8 @@ class _TransactionAnalyticsCardState extends State<TransactionAnalyticsCard> {
 
     if (analytics == null) {
       return const Center(
-        child: CircularProgressIndicator(),
-      );
+          // child: CircularProgressIndicator(),
+          );
     }
 
     return Padding(
@@ -36,102 +37,144 @@ class _TransactionAnalyticsCardState extends State<TransactionAnalyticsCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildPerformanceHeader(provider),
+          _buildPerformanceHeader(provider, context),
           const SizedBox(height: 20),
           Expanded(
             child: _buildCharts(totalSales, transactionCount, trendSales, provider.selectedPeriod),
           ),
           const SizedBox(height: 18),
-          _buildBottomMetrics(analytics),
+          _buildBottomMetrics(
+            analytics,
+            provider.selectedPeriod,
+          ),
         ],
       ),
     );
   }
 }
 
-Widget _buildPerformanceHeader(provider) {
+Widget _buildPerformanceHeader(provider, BuildContext context) {
   return Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      const Text(
-        "Performa Penjualan",
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-        ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "Performa Penjualan",
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          if (provider.selectedPeriod == AnalyticsPeriod.custom && provider.customStartDate != null && provider.customEndDate != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              "${DateFormat("dd MMM").format(provider.customStartDate!)}"
+              " - "
+              "${DateFormat("dd MMM yyyy").format(provider.customEndDate!)}",
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.grey.shade600,
+              ),
+            ),
+          ],
+        ],
       ),
-      _buildRangeSelector(provider),
+      _buildRangeSelector(provider, context),
     ],
   );
 }
 
-Widget _buildRangeSelector(provider) {
-  // return Container(
-  //   decoration: BoxDecoration(
-  //     color: Colors.white,
-  //     borderRadius: BorderRadius.circular(12),
-  //     border: Border.all(
-  //       color: Colors.grey.shade300,
-  //     ),
-  //   ),
-  // child:
+Widget _buildRangeSelector(provider, BuildContext context) {
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       _rangeChip(
-        "Hari Ini",
-        provider.selectedPeriod == AnalyticsPeriod.today,
-        () {
-          provider.changePeriod(
-            AnalyticsPeriod.today,
-          );
-        },
+        context: context,
+        title: "Hari Ini",
+        period: AnalyticsPeriod.today,
+        selected: provider.selectedPeriod == AnalyticsPeriod.today,
       ),
       const SizedBox(width: 8),
       _rangeChip(
-        "7 Hari",
-        provider.selectedPeriod == AnalyticsPeriod.week,
-        () {
-          provider.changePeriod(
-            AnalyticsPeriod.week,
-          );
-        },
+        context: context,
+        title: "7 Hari",
+        period: AnalyticsPeriod.week,
+        selected: provider.selectedPeriod == AnalyticsPeriod.week,
       ),
       const SizedBox(width: 8),
       _rangeChip(
-        "30 Hari",
-        provider.selectedPeriod == AnalyticsPeriod.month,
-        () {
-          provider.changePeriod(
-            AnalyticsPeriod.month,
-          );
-        },
+        context: context,
+        title: "30 Hari",
+        period: AnalyticsPeriod.month,
+        selected: provider.selectedPeriod == AnalyticsPeriod.month,
+      ),
+      const SizedBox(width: 8),
+      _rangeChip(
+        context: context,
+        title: "Custom",
+        period: AnalyticsPeriod.custom,
+        selected: provider.selectedPeriod == AnalyticsPeriod.custom,
       ),
     ],
   );
   // );
 }
 
-Widget _rangeChip(
-  String title,
-  bool selected,
-  VoidCallback onTap,
-) {
-  const Color primaryColor = Color(0xFF2563EB);
+Widget _rangeChip({
+  required BuildContext context,
+  required String title,
+  required AnalyticsPeriod period,
+  required bool selected,
+}) {
   return InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(12),
+    onTap: () async {
+      final provider = context.read<TransactionListProvider>();
+
+      if (period == AnalyticsPeriod.custom) {
+        final range = await showDateRangePicker(
+          context: context,
+          firstDate: DateTime(2020),
+          lastDate: DateTime.now(),
+          initialDateRange: DateTimeRange(
+            start: DateTime.now().subtract(const Duration(days: 6)),
+            end: DateTime.now(),
+          ),
+          builder: (context, child) {
+            return Center(
+              child: SizedBox(
+                width: 600,
+                height: 450,
+                child: Material(
+                  borderRadius: BorderRadius.circular(20),
+                  clipBehavior: Clip.antiAlias,
+                  child: child!,
+                ),
+              ),
+            );
+          },
+        );
+
+        if (range == null) return;
+
+        provider.changePeriod(
+          AnalyticsPeriod.custom,
+          start: range.start,
+          end: range.end,
+        );
+      } else {
+        provider.changePeriod(period);
+      }
+    },
     child: Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 8,
+        horizontal: 25,
+        vertical: 10,
       ),
       decoration: BoxDecoration(
-        color: selected ? primaryColor : Colors.white,
+        color: selected ? const Color(0xff2F80ED) : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: selected ? primaryColor : Colors.grey.shade300,
-        ),
       ),
       child: Text(
         title,
@@ -223,7 +266,10 @@ Widget _chartCard({
   );
 }
 
-Widget _buildBottomMetrics(TransactionsAnalyticsModel analytics) {
+Widget _buildBottomMetrics(
+  TransactionsAnalyticsModel analytics,
+  AnalyticsPeriod period,
+) {
   final summary = analytics.transactionSummary;
 
   return Row(
@@ -233,7 +279,8 @@ Widget _buildBottomMetrics(TransactionsAnalyticsModel analytics) {
           title: "Rata-rata per Transaksi",
           value: rupiah(summary.averageTransaction),
           icon: Icons.payments_outlined,
-          growth: analytics.growthModel.averageTransaction,
+          growth: analytics.growthModel?.averageTransaction ?? 0,
+          comparisonText: period.comparisonLabel,
         ),
       ),
       const SizedBox(width: 12),
@@ -242,7 +289,8 @@ Widget _buildBottomMetrics(TransactionsAnalyticsModel analytics) {
           title: "Produk Terjual",
           value: "${summary.totalSellingQty} pcs",
           icon: Icons.inventory_2_outlined,
-          growth: analytics.growthModel.totalSellingQtyGrowth,
+          growth: analytics.growthModel?.totalSellingQtyGrowth ?? 0,
+          comparisonText: period.comparisonLabel,
         ),
       ),
       const SizedBox(width: 12),
@@ -251,7 +299,8 @@ Widget _buildBottomMetrics(TransactionsAnalyticsModel analytics) {
           title: "Total Transaksi",
           value: "${summary.transactionCount}",
           icon: Icons.receipt_long_outlined,
-          growth: analytics.growthModel.transactionGrowth,
+          growth: analytics.growthModel?.transactionGrowth ?? 0,
+          comparisonText: period.comparisonLabel,
         ),
       ),
       const SizedBox(width: 12),
@@ -260,7 +309,8 @@ Widget _buildBottomMetrics(TransactionsAnalyticsModel analytics) {
           title: "Total Profit",
           value: rupiah(summary.totalProfit),
           icon: Icons.account_balance_wallet_outlined,
-          growth: analytics.growthModel.totalProfitGrowth,
+          growth: analytics.growthModel?.totalProfitGrowth ?? 0,
+          comparisonText: period.comparisonLabel,
         ),
       ),
       const SizedBox(width: 12),
@@ -269,7 +319,8 @@ Widget _buildBottomMetrics(TransactionsAnalyticsModel analytics) {
           title: "Total Penjualan",
           value: rupiah(summary.totalSales),
           icon: Icons.trending_up,
-          growth: analytics.growthModel.salesGrowth,
+          growth: analytics.growthModel?.salesGrowth ?? 0,
+          comparisonText: period.comparisonLabel,
         ),
       ),
     ],
@@ -281,6 +332,7 @@ Widget _metricCard({
   required String value,
   required IconData icon,
   required num growth,
+  required String comparisonText,
 }) {
   final bool isPositive = growth >= 0;
   const Color primaryColor = Color(0xFF2563EB);
@@ -355,12 +407,15 @@ Widget _metricCard({
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(width: 6),
-            Text(
-              "vs kemarin",
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade500,
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                comparisonText,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey.shade500,
+                ),
               ),
             ),
           ],
@@ -368,4 +423,22 @@ Widget _metricCard({
       ],
     ),
   );
+}
+
+extension AnalyticsPeriodExtension on AnalyticsPeriod {
+  String get comparisonLabel {
+    switch (this) {
+      case AnalyticsPeriod.today:
+        return "vs kemarin";
+
+      case AnalyticsPeriod.week:
+        return "vs minggu lalu";
+
+      case AnalyticsPeriod.month:
+        return "vs bulan lalu";
+
+      case AnalyticsPeriod.custom:
+        return "vs periode lalu";
+    }
+  }
 }

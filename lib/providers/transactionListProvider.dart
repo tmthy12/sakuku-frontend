@@ -15,6 +15,8 @@ class TransactionListProvider with ChangeNotifier {
   bool isPaging = false; // KHUSUS transaksi list
   bool isSummaryLoading = false;
   bool isLoadingAnalytics = false;
+  DateTime? customStartDate;
+  DateTime? customEndDate;
   // SummaryModel? dailySummary;
   List<SummaryModel> dailySummary = [];
   TransactionsAnalyticsModel? analytics;
@@ -31,7 +33,7 @@ class TransactionListProvider with ChangeNotifier {
   }
 
   Future<void> loadNextPage() async {
-    print("➡️ loadNextPage CALLED | isPaging=$isPaging hasMore=$hasMore");
+    // print("➡️ loadNextPage CALLED | isPaging=$isPaging hasMore=$hasMore");
     if (isPaging || !hasMore) return;
 
     isPaging = true;
@@ -89,23 +91,23 @@ class TransactionListProvider with ChangeNotifier {
   }
 
   Future<void> loadTransactionAnalytics() async {
-    isLoadingAnalytics = true;
-    notifyListeners();
-
-    try {
-      analytics = await TransactionApi.getTransactionAnalytics();
-    } catch (e) {
-      print(e);
-    } finally {
-      isLoadingAnalytics = false;
-      notifyListeners();
-    }
+    await changePeriod(selectedPeriod);
   }
 
   Future<void> changePeriod(
-    AnalyticsPeriod period,
-  ) async {
+    AnalyticsPeriod period, {
+    DateTime? start,
+    DateTime? end,
+  }) async {
     selectedPeriod = period;
+
+    if (period == AnalyticsPeriod.custom) {
+      customStartDate = start;
+      customEndDate = end;
+    } else {
+      customStartDate = null;
+      customEndDate = null;
+    }
 
     isLoadingAnalytics = true;
     notifyListeners();
@@ -113,7 +115,11 @@ class TransactionListProvider with ChangeNotifier {
     try {
       analytics = await TransactionApi.getTransactionAnalytics(
         rangeType: period.apiValue,
+        start: period == AnalyticsPeriod.custom ? start : null,
+        end: period == AnalyticsPeriod.custom ? end : null,
       );
+    } catch (e) {
+      debugPrint(e.toString());
     } finally {
       isLoadingAnalytics = false;
       notifyListeners();

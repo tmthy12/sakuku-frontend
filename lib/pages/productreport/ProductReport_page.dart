@@ -246,50 +246,50 @@ class _ProductReportPageState extends State<ProductreportPage> {
     );
   }
 
-  Widget _buildActionBar() {
-    return SizedBox(
-      width: 880,
-      child: Row(
-        children: [
-          _actionButton("Campaign action", onTap: () {
-            // setState(() {
-            //   rightPanelMode = "promo";
-            // });
-          }),
-          const SizedBox(width: 10),
-          _actionButton("Create Bundle"),
-        ],
-      ),
-    );
-  }
+  // Widget _buildActionBar() {
+  //   return SizedBox(
+  //     width: 880,
+  //     child: Row(
+  //       children: [
+  //         _actionButton("Campaign action", onTap: () {
+  //           // setState(() {
+  //           //   rightPanelMode = "promo";
+  //           // });
+  //         }),
+  //         const SizedBox(width: 10),
+  //         _actionButton("Create Bundle"),
+  //       ],
+  //     ),
+  //   );
+  // }
 
-  Widget _actionButton(
-    String title, {
-    VoidCallback? onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 18,
-          vertical: 10,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: Colors.grey.shade300,
-          ),
-        ),
-        child: Text(
-          title,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
+  // Widget _actionButton(
+  //   String title, {
+  //   VoidCallback? onTap,
+  // }) {
+  //   return GestureDetector(
+  //     onTap: onTap,
+  //     child: Container(
+  //       padding: const EdgeInsets.symmetric(
+  //         horizontal: 18,
+  //         vertical: 10,
+  //       ),
+  //       decoration: BoxDecoration(
+  //         color: Colors.white,
+  //         borderRadius: BorderRadius.circular(12),
+  //         border: Border.all(
+  //           color: Colors.grey.shade300,
+  //         ),
+  //       ),
+  //       child: Text(
+  //         title,
+  //         style: const TextStyle(
+  //           fontWeight: FontWeight.w600,
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget buildCardIsight() {
     final provider = context.watch<DeepInsightProvider>();

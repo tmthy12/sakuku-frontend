@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:provider/provider.dart';
+import 'package:sakuku_desktop/pages/business/business_page.dart';
+import 'package:sakuku_desktop/pages/controller/business_controller.dart';
 import 'package:sakuku_desktop/pages/dashboard/dashboard_page.dart';
 import 'package:sakuku_desktop/pages/productpage/produk_page.dart';
 import 'package:sakuku_desktop/pages/transaksipage/transaction_page.dart';
@@ -13,6 +16,12 @@ class MainLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final business = context.watch<BusinessController>().business;
+
+    print(
+      "CURRENT BUSINESS: "
+      "${business?.profile.businessName}",
+    );
     return Scaffold(
       body: Row(
         children: [
@@ -55,6 +64,12 @@ class MainLayout extends StatelessWidget {
                       routeName: "/test",
                       page: () => Get.find<MainLayoutController>().testPage,
                     );
+
+                  case "/business":
+                    return GetPageRoute(
+                      routeName: "/business",
+                      page: () => Get.find<MainLayoutController>().business,
+                    );
                 }
 
                 // Fallback biar gak error
@@ -77,4 +92,5 @@ class MainLayoutController extends GetxController {
   final transaksiPage = const TransaksiPage();
   final consumerPage = const ProductreportPage();
   final testPage = const TestPage();
+  final business = const BusinessPage();
 }

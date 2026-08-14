@@ -1,19 +1,19 @@
 class TransactionsAnalyticsModel {
   final List<CategoryDistributionModel> categoryDistribution;
   final List<HourlySalesModel> hourlySales;
-  final PeakHourModel peakHourModel;
+  final PeakHourModel? peakHourModel;
   final TransactionSummaryModel transactionSummary;
   final ComparisonModel comparisonModel;
-  final GrowthModel growthModel;
+  final GrowthModel? growthModel;
   final List<TransactionTrend> transactionTrend;
 
   TransactionsAnalyticsModel({
     required this.categoryDistribution,
     required this.hourlySales,
-    required this.peakHourModel,
+    this.peakHourModel,
     required this.transactionSummary,
     required this.comparisonModel,
-    required this.growthModel,
+    this.growthModel,
     required this.transactionTrend,
   });
 
@@ -21,10 +21,10 @@ class TransactionsAnalyticsModel {
     return TransactionsAnalyticsModel(
       categoryDistribution: (json['category_distribution'] as List).map((e) => CategoryDistributionModel.fromJson(e)).toList(),
       hourlySales: (json["hourly_sales"] as List).map((e) => HourlySalesModel.fromJson(e)).toList(),
-      peakHourModel: PeakHourModel.fromJson(json['peak_hour']),
+      peakHourModel: json['peak_hour'] != null ? PeakHourModel.fromJson(json['peak_hour']) : null,
       transactionSummary: TransactionSummaryModel.fromJson(json['transaction_summary']),
       comparisonModel: ComparisonModel.fromJson(json['transaction_summary']['comparison']),
-      growthModel: GrowthModel.fromJson(json['transaction_summary']['growth']),
+      growthModel: json['transaction_summary']['growth'] != null ? GrowthModel.fromJson(json['transaction_summary']['growth']) : null,
       transactionTrend: (json['transaction_trend'] as List).map((e) => TransactionTrend.fromJson(e)).toList(),
     );
   }
@@ -157,18 +157,18 @@ class ComparisonModel {
 }
 
 class GrowthModel {
-  final num salesGrowth;
-  final num transactionGrowth;
-  final num averageTransaction;
-  final num totalSellingQtyGrowth;
-  final num totalProfitGrowth;
+  final num? salesGrowth;
+  final num? transactionGrowth;
+  final num? averageTransaction;
+  final num? totalSellingQtyGrowth;
+  final num? totalProfitGrowth;
 
   GrowthModel({
-    required this.salesGrowth,
-    required this.transactionGrowth,
-    required this.averageTransaction,
-    required this.totalSellingQtyGrowth,
-    required this.totalProfitGrowth,
+    this.salesGrowth,
+    this.transactionGrowth,
+    this.averageTransaction,
+    this.totalSellingQtyGrowth,
+    this.totalProfitGrowth,
   });
 
   factory GrowthModel.fromJson(Map<String, dynamic> json) {

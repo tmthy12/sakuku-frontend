@@ -241,6 +241,7 @@ class _BusinessFeedBillboardState extends State<BusinessFeedBillboard> with Tick
   void dispose() {
     autoSlide?.cancel();
     _controller.dispose();
+    progressController.dispose();
     super.dispose();
   }
 

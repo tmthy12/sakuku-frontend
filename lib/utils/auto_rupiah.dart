@@ -38,4 +38,14 @@ class CurrencyInputFormatter extends TextInputFormatter {
       selection: TextSelection.collapsed(offset: newText.length),
     );
   }
+
+  double? parseRupiahD(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return null;
+    }
+
+    final cleaned = value.replaceAll("Rp", "").replaceAll(".", "").replaceAll(",", "").trim();
+
+    return double.tryParse(cleaned);
+  }
 }

@@ -82,13 +82,17 @@ class _TopTierCardState extends State<TopTierCard> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 10,
-              offset: Offset(0, 4),
-            ),
-          ],
+          border: Border.all(
+            color: Colors.grey.shade300,
+            width: 1,
+          ),
+          // boxShadow: const [
+          //   BoxShadow(
+          //     color: Colors.black12,
+          //     blurRadius: 10,
+          //     offset: Offset(0, 4),
+          //   ),
+          // ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,8 +116,7 @@ class _TopTierCardState extends State<TopTierCard> {
               ),
             ),
             SizedBox(height: 10),
-            SizedBox(
-              height: 140,
+            Expanded(
               child: PageView(
                 physics: const BouncingScrollPhysics(),
                 controller: controller,
@@ -128,22 +131,26 @@ class _TopTierCardState extends State<TopTierCard> {
                 ],
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(4, (index) {
-                final isActive = provider.currentPage == index;
+            const SizedBox(height: 6),
+            SizedBox(
+              height: 8,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(4, (index) {
+                  final isActive = provider.currentPage == index;
 
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: isActive ? 12 : 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: isActive ? const Color(0xFF2F89FF) : Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                );
-              }),
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: isActive ? 12 : 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: isActive ? const Color(0xFF2F89FF) : Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  );
+                }),
+              ),
             ),
           ],
         ),
@@ -154,113 +161,117 @@ class _TopTierCardState extends State<TopTierCard> {
   Widget _buildTierList(BuildContext context, TierRange range) {
     final provider = context.watch<TierListProvider>();
     final items = provider.tierlist;
-    final topItems = items.take(3).toList();
 
     if (provider.isLoading) {
       return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(20),
-          child: CircularProgressIndicator(),
-        ),
+        child: CircularProgressIndicator(),
       );
     }
 
     if (items.isEmpty) {
       return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(20),
-          child: Text("Belum ada data"),
-        ),
+        child: Text("Belum ada data"),
       );
     }
 
-    return Column(
-      children: List.generate(topItems.length, (index) {
-        final item = topItems[index];
-        final isActive = provider.selectedIndex == index;
+    final hero = items.first;
+    final second = items.length > 1 ? items[1] : null;
+    final third = items.length > 2 ? items[2] : null;
 
-        return Column(
-          children: [
-            // PremiumTooltip(
-            //   message: "Klik untuk melihat detail.",
-            //   TextColor: Colors.black,
-            //   child: HoverWrapper(
-            //     scale: 1.02,
-            //     child: InkWell(
-            // onTap: () {
-            //   final tierProvider = context.read<TierListProvider>();
-            //   final insightProvider = context.read<ProductInsightProvider>();
-
-            //   if (tierProvider.selectedIndex == index) {
-            //     tierProvider.toggleIndex(index);
-            //     insightProvider.clearInsight();
-            //   } else {
-            //     tierProvider.toggleIndex(index);
-            //     insightProvider.loadInsight(
-            //       productId: item.productId,
-            //       rank: index + 1,
-            //     );
-            //   }
-            // },
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isActive ? const Color(0xFFE8F2FF) : Colors.transparent,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    "#${index + 1}",
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF287BFF),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    item.namaProduk,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                Text(
-                  "${item.totalQty} pcs",
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.grey.shade700,
-                  ),
-                ),
-              ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            "${hero.totalQty}",
+            style: const TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.bold,
+              height: 1,
             ),
-            //     ),
-            //   ),
-            // ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            "pcs sold",
+            style: TextStyle(
+              fontSize: 11,
+              color: Colors.grey.shade600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            hero.namaProduk,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Divider(
+            height: 1,
+            color: Colors.grey.shade300,
+          ),
+          const SizedBox(height: 8),
+          if (second != null)
+            _buildRankItem(
+              rank: 2,
+              name: second.namaProduk,
+              qty: second.totalQty,
+            ),
+          if (third != null) ...[
             const SizedBox(height: 6),
-
-            /// 🔥 PROGRESS BAR
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: item.totalQty / topItems.first.totalQty,
-                minHeight: 6,
-                backgroundColor: Colors.grey.shade200,
-                color: const Color(0xFF2F89FF),
-              ),
+            _buildRankItem(
+              rank: 3,
+              name: third.namaProduk,
+              qty: third.totalQty,
             ),
-            if (index < topItems.length - 1) const SizedBox(height: 4),
           ],
-        );
-      }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRankItem({
+    required int rank,
+    required String name,
+    required int qty,
+  }) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 22,
+          child: Text(
+            "#$rank",
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey.shade600,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 12,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          "$qty",
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
     );
   }
 }

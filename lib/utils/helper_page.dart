@@ -1,7 +1,9 @@
 import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 
-String rupiah(num value, {bool noMinus = false}) {
+String rupiah(num? value, {bool noMinus = false}) {
+  if (value == null) return "";
+
   final v = noMinus ? value.abs() : value;
   return NumberFormat.currency(
     locale: 'id_ID',
@@ -55,6 +57,16 @@ int parseRupiah(String text) {
 double parseRupiahDouble(String text) {
   final clean = text.replaceAll(RegExp(r'[^0-9]'), '');
   return double.tryParse(clean) ?? 0;
+}
+
+double? parseRupiahD(String? value) {
+  if (value == null || value.trim().isEmpty) {
+    return null;
+  }
+
+  final cleaned = value.replaceAll("Rp", "").replaceAll(".", "").replaceAll(",", "").trim();
+
+  return double.tryParse(cleaned);
 }
 
 double calculateDiscountedPrice(

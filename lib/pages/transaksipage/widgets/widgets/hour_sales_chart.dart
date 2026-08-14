@@ -46,6 +46,7 @@ class HourSalesChart extends StatelessWidget {
           },
         ),
         titlesData: FlTitlesData(
+          show: true,
           topTitles: const AxisTitles(
             sideTitles: SideTitles(showTitles: false),
           ),
@@ -54,6 +55,8 @@ class HourSalesChart extends StatelessWidget {
           ),
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
+              minIncluded: true,
+              maxIncluded: false,
               showTitles: true,
               reservedSize: 24,
               interval: interval,

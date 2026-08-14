@@ -15,10 +15,16 @@ class _BestSellerCardState extends State<BestSellerCard> {
   int currentIndex = 0;
   bool isAnimating = false;
 
+  late TierListProvider provider;
+
   Timer? sliderTimer;
   @override
   void initState() {
     super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      provider = context.read<TierListProvider>();
+    });
 
     sliderTimer = Timer.periodic(
       const Duration(seconds: 3),
