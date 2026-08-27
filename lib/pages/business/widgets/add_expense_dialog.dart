@@ -21,6 +21,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
   final _expenseNameController = TextEditingController();
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
+  DateTime _expenseDate = DateTime.now();
 
   String _category = "Operational";
   String _expenseType = "monthly";
@@ -51,6 +52,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
       category: _category,
       amount: amount,
       expenseType: _expenseType,
+      expenseDate: _expenseDate,
       note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
     );
 
@@ -79,6 +81,21 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
         ),
       );
     }
+  }
+
+  Future<void> _pickExpenseDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _expenseDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+
+    if (picked == null) return;
+
+    setState(() {
+      _expenseDate = picked;
+    });
   }
 
   @override
@@ -214,6 +231,25 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
 
                 const SizedBox(height: 16),
 
+                InkWell(
+                  onTap: controller.isSubmitting ? null : _pickExpenseDate,
+                  borderRadius: BorderRadius.circular(4),
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      labelText: "Expense Date",
+                      border: OutlineInputBorder(),
+                      suffixIcon: Icon(Icons.calendar_today_outlined),
+                    ),
+                    child: Text(
+                      "${_expenseDate.day.toString().padLeft(2, '0')}/"
+                      "${_expenseDate.month.toString().padLeft(2, '0')}/"
+                      "${_expenseDate.year}",
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
                 // Expense Type
                 DropdownButtonFormField<String>(
                   value: _expenseType,
@@ -235,7 +271,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                       child: Text("Yearly"),
                     ),
                     DropdownMenuItem(
-                      value: "one_time",
+                      value: "onetime",
                       child: Text("One Time"),
                     ),
                   ],

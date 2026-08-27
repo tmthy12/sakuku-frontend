@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sakuku_desktop/pages/business/business_employee_section.dart';
 import 'package:sakuku_desktop/pages/business/business_expense_section.dart';
+import 'package:sakuku_desktop/pages/business/business_payroll_rules_section.dart';
+import 'package:sakuku_desktop/pages/business/business_payroll_section.dart';
 import 'package:sakuku_desktop/pages/business/widgets/business_finance.dart';
 import 'package:sakuku_desktop/pages/business/widgets/business_profile.dart';
 import 'package:sakuku_desktop/pages/business/widgets/business_setting.dart';
@@ -56,6 +59,13 @@ class BusinessPage extends StatelessWidget {
             const SizedBox(height: 24),
 
             const BusinessExpenseSection(),
+            const SizedBox(height: 24),
+            const BusinessEmployeeSection(),
+            const SizedBox(height: 24),
+
+            const BusinessPayrollSection(),
+            const SizedBox(height: 24),
+            const BusinessPayrollRulesSection(),
 
             // future:
             // BusinessOperationalCard(...)

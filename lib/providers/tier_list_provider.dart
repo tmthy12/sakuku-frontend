@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:sakuku_desktop/api/transaction_api.dart';
 import 'package:sakuku_desktop/models/tierl_list_model.dart';
-import '../api/pipe_api.dart';
 import 'package:sakuku_desktop/core/chart_range.dart';
 
 class TierListProvider with ChangeNotifier {
@@ -73,7 +73,7 @@ class TierListProvider with ChangeNotifier {
 
       final rangeStr = _mapRange(tierRange);
 
-      final res = await TierListApi.getTierList(rangeStr);
+      final res = await TransactionApi.getTierList(rangeStr);
 
       tierlist = res.items;
 
@@ -155,7 +155,7 @@ class TierListProvider with ChangeNotifier {
     notifyListeners();
 
     for (var range in TierRange.values) {
-      final res = await TierListApi.getTierList(_mapRange(range));
+      final res = await TransactionApi.getTierList(_mapRange(range));
       print("RANGE $range → ${res.items.length}");
       _cache[range] = res;
     }

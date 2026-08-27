@@ -29,17 +29,26 @@ class _LoginPageState extends State<LoginPage> {
           child: Card(
             elevation: 8,
             child: Padding(
-              padding: const EdgeInsets.all(35),
+              padding: const EdgeInsets.all(25),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  SizedBox(
+                    width: 150,
+                    height: 150,
+                    child: Image.asset(
+                      "assets/logo6.png",
+                      fit: BoxFit.contain,
+                    ),
+                  ),
                   const Text(
-                    "Welcome Back 👋",
+                    "Welcome Back",
                     style: TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+                  const SizedBox(height: 10),
                   const SizedBox(height: 10),
                   const Text(
                     "Login to continue using Sakuku.",

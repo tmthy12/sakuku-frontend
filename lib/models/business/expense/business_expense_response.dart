@@ -10,6 +10,7 @@ class BusinessExpenseResponse {
 
   final DateTime createdAt;
   final DateTime updatedAt;
+  final DateTime expenseDate;
 
   BusinessExpenseResponse({
     required this.id,
@@ -18,6 +19,7 @@ class BusinessExpenseResponse {
     required this.category,
     required this.amount,
     required this.expenseType,
+    required this.expenseDate,
     this.note,
     required this.createdAt,
     required this.updatedAt,
@@ -33,6 +35,7 @@ class BusinessExpenseResponse {
       category: json["category"] ?? "",
       amount: (json["amount"] as num?)?.toDouble() ?? 0,
       expenseType: json["expense_type"] ?? "",
+      expenseDate: DateTime.parse(json["expense_date"]),
       note: json["note"],
       createdAt: DateTime.parse(json["created_at"]),
       updatedAt: DateTime.parse(json["updated_at"]),

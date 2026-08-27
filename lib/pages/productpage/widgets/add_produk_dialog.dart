@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:dropdown_search/dropdown_search.dart';
-import 'package:sakuku_desktop/api/pipe_api.dart';
+import 'package:sakuku_desktop/api/product_api.dart';
 import 'package:sakuku_desktop/utils/auto_margin.dart';
 import 'package:sakuku_desktop/utils/auto_rupiah.dart';
 import 'package:sakuku_desktop/utils/helper_page.dart';
@@ -295,7 +295,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
               return;
             }
 
-            final error = await ProductAPI.addProduct(
+            final error = await ProductApi.addProduct(
               nama: namaC.text.trim(),
               jenis: selectedJenis!,
               netto: nettoC.text.trim(),

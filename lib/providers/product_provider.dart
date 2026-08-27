@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:sakuku_desktop/api/product_api.dart';
 import 'package:sakuku_desktop/models/create_promo_model.dart';
 import 'package:sakuku_desktop/models/restock_model.dart';
 import 'package:sakuku_desktop/models/update_meta_model.dart';
@@ -8,6 +9,7 @@ import '../api/pipe_api.dart';
 
 class ProductProvider with ChangeNotifier {
   final ProductAPI service = ProductAPI();
+  final ProductApi _service = ProductApi();
 
   Timer? _debounce;
   List<ProdukModel> allProducts = [];
@@ -36,7 +38,7 @@ class ProductProvider with ChangeNotifier {
     products = [];
     isLoading = true;
 
-    final resp = await getPaginated(
+    final resp = await _service.getPaginated(
       page,
       limit,
       search: search,
@@ -64,7 +66,7 @@ class ProductProvider with ChangeNotifier {
     isLoading = true;
     notifyListeners();
 
-    final resp = await getPaginated(
+    final resp = await _service.getPaginated(
       page,
       limit,
       search: search,
@@ -140,7 +142,7 @@ class ProductProvider with ChangeNotifier {
     required String kodeProduk,
     required RestockRequest request,
   }) async {
-    final success = await restockProduct(kodeProduk, request);
+    final success = await _service.restockProduct(kodeProduk, request);
 
     if (success) {
       await loadInitial();
@@ -153,7 +155,7 @@ class ProductProvider with ChangeNotifier {
     required String kodeProduk,
     required UpdateMetaModel request,
   }) async {
-    final succes = await updateProduct(kodeProduk, request);
+    final succes = await _service.updateProduct(kodeProduk, request);
     if (succes) {
       await loadInitial();
     }
@@ -163,7 +165,7 @@ class ProductProvider with ChangeNotifier {
   Future<bool> createPromo({
     required CreatePromoRequest request,
   }) async {
-    return await service.createPromo(
+    return await _service.createPromo(
       request: request,
     );
   }

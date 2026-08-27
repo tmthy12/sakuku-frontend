@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:sakuku_desktop/api/transaction_api.dart';
 import 'package:sakuku_desktop/models/summary_model.dart';
 import 'package:sakuku_desktop/models/transaction_analytics_model.dart';
 import '../models/transactions_header_model.dart';
-import '../api/pipe_api.dart';
 
 class TransactionListProvider with ChangeNotifier {
   DateTime? filterDate;
   List<TransactionHeaderModel> transactions = [];
   int page = 1;
   final int limit = 50;
+  final TransactionApi _transactionApi = TransactionApi();
 
   bool isLoading = false;
   bool hasMore = true;
@@ -33,13 +34,12 @@ class TransactionListProvider with ChangeNotifier {
   }
 
   Future<void> loadNextPage() async {
-    // print("➡️ loadNextPage CALLED | isPaging=$isPaging hasMore=$hasMore");
     if (isPaging || !hasMore) return;
 
     isPaging = true;
     notifyListeners();
 
-    final resp = await TransactionApi.getPaginatedTransac(
+    final resp = await _transactionApi.getPaginatedTransac(
       page,
       limit,
       date: filterDate,

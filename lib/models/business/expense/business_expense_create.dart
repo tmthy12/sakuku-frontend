@@ -4,6 +4,7 @@ class BusinessExpenseCreate {
   double amount;
   String expenseType;
   String? note;
+  DateTime expenseDate;
 
   BusinessExpenseCreate({
     this.expenseName = "",
@@ -11,6 +12,7 @@ class BusinessExpenseCreate {
     this.amount = 0,
     this.expenseType = "monthly",
     this.note,
+    required this.expenseDate,
   });
 
   Map<String, dynamic> toJson() {
@@ -20,6 +22,7 @@ class BusinessExpenseCreate {
       "amount": amount,
       "expense_type": expenseType,
       "note": note,
+      "expense_date": expenseDate.toIso8601String(),
     };
   }
 }

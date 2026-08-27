@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:sakuku_desktop/api/dashboard_api.dart';
+import 'package:sakuku_desktop/api/transaction_api.dart';
 import 'package:sakuku_desktop/models/capital_model.dart';
 import 'package:sakuku_desktop/models/dead_stock_model.dart';
 import 'package:sakuku_desktop/models/highlight_update_model.dart';
@@ -7,7 +9,6 @@ import 'package:sakuku_desktop/models/promo_model.dart';
 import 'package:sakuku_desktop/models/promo_result_model.dart';
 import 'package:sakuku_desktop/models/summary_weekly.dart';
 import 'package:sakuku_desktop/models/tierl_list_model.dart';
-import '../api/pipe_api.dart';
 import '../models/low_stock.dart';
 
 class DashboardProvider extends ChangeNotifier {
@@ -99,7 +100,7 @@ class DashboardProvider extends ChangeNotifier {
 
   Future<void> fetchTopMover() async {
     try {
-      final res = await TierListApi.getTierList("week");
+      final res = await TransactionApi.getTierList("week");
 
       if (res.items.isNotEmpty) {
         topMoverWeekly = res.items.first;
@@ -107,7 +108,7 @@ class DashboardProvider extends ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      print(e);
+      print("🔥 FETCH TOP MOVER ERROR: $e");
     }
   }
 
